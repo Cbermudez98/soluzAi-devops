@@ -103,10 +103,43 @@ jobs:
           python -m pip install pip-audit==2.10.1
           pip-audit -r requirements.txt
 
+  sonar:
+    name: SonarQube Cloud analysis
+    runs-on: ubuntu-latest
+    needs: test
+    steps:
+      - name: Checkout code (full history for blame and new code detection)
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - name: Download test reports
+        uses: actions/download-artifact@v6
+        with:
+          name: test-reports
+
+      - name: Check SONAR_TOKEN availability
+        id: token
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        run: |
+          if [ -n "$SONAR_TOKEN" ]; then
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "present=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::SONAR_TOKEN is not set (fork PR or missing secret); SonarQube analysis skipped."
+          fi
+
+      - name: SonarQube Cloud scan and Quality Gate
+        if: steps.token.outputs.present == 'true'
+        uses: SonarSource/sonarqube-scan-action@70bad232163b09d998ea0707ee80c0ec80798c16 # v8.5.1
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+
   build:
     name: Image build
     runs-on: ubuntu-latest
-    needs: [lint, test, security]
+    needs: [lint, test, security, sonar]
     steps:
       - name: Checkout code
         uses: actions/checkout@v6

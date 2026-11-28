@@ -107,7 +107,7 @@ docker run -p 8080:8080 soporteia-api
 
 ## Flujo CI/CD
 
-- **CI en GitHub Actions** · Cada push o pull request instala dependencias, compila Python, ejecuta análisis estático, pruebas y controles de seguridad. Si pasan, construye la imagen y verifica `/health`. [Configuración de CI](.github/workflows/ci.yml)
+- **CI en GitHub Actions** · Cada push o pull request instala dependencias, compila Python, ejecuta análisis estático, pruebas, controles de seguridad y el análisis de calidad en SonarQube Cloud con su Quality Gate. Si pasan, construye la imagen y verifica `/health`. [Configuración de CI](.github/workflows/ci.yml)
 - **CD en Jenkins** · Desde `main`, clona, prueba, construye, escanea y publica una imagen etiquetada con el SHA del commit. El build conserva su digest para el futuro despliegue con Helm en GKE. [Jenkinsfile](Jenkinsfile)
 - **Demostración en Cloud Run** · Workflow adicional de ejecución manual desde `main`, disponible cuando se configuran las variables de GCP. [Configuración del workflow](.github/workflows/deploy.yml)
 
