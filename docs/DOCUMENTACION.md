@@ -31,7 +31,7 @@ El [workflow de CI](../.github/workflows/ci.yml) ejecuta automáticamente todos 
 | **Static analysis** | Checkout, instalación en un entorno Python 3.13 y validación con `ruff check` y `ruff format --check`. |
 | **Tests and coverage** | Checkout, instalación aislada, compilación con `compileall` y pruebas con pytest. La cobertura debe alcanzar el 90 %. El job adjunta `coverage.xml` y `junit.xml`. |
 | **Security** | Checkout con historial completo, análisis de secretos con Gitleaks y auditoría de dependencias de ejecución con `pip-audit`. |
-| **SonarQube Cloud analysis** | Espera a las pruebas y descarga `coverage.xml` y `junit.xml`. Analiza `app/` y `tests/` en [SonarQube Cloud](https://sonarcloud.io) con la configuración de [`sonar-project.properties`](../sonar-project.properties) y espera el resultado del Quality Gate. Si el Quality Gate falla, el job falla. Sin el secret `SONAR_TOKEN` (por ejemplo, en PR desde forks) el análisis se omite con una advertencia. |
+| **SonarQube Cloud analysis** | Espera a las pruebas y descarga `coverage.xml` y `junit.xml`. Analiza `app/` y `tests/` en [SonarQube Cloud](https://sonarcloud.io) con la configuración de [`sonar-project.properties`](../sonar-project.properties) y espera el resultado del Quality Gate. Si el Quality Gate falla, el job falla. Se ejecuta en `main` y en pull requests, que son los análisis que permite el plan gratuito; en un push a otra rama se omite. Sin el secret `SONAR_TOKEN` (por ejemplo, en PR desde forks) el análisis se omite con una advertencia. |
 | **Image build** | Espera a los cuatro jobs anteriores. Construye la imagen local, prueba el arranque mediante `/health` y ejecuta Trivy. Una vulnerabilidad crítica con corrección disponible hace fallar el job. |
 
 ### Configuración de SonarQube Cloud (una sola vez)
@@ -39,7 +39,7 @@ El [workflow de CI](../.github/workflows/ci.yml) ejecuta automáticamente todos 
 El secret de GitHub solo lo puede crear un administrador del repositorio:
 
 1. En [sonarcloud.io](https://sonarcloud.io), la organización del equipo es `soluzai-devops` y el proyecto `soluzAi-devops` (clave `soluzai-devops_soluzai-devops`), creado manualmente. Estos valores están en [`sonar-project.properties`](../sonar-project.properties).
-2. En **Administration → Analysis Method**, desactivar **Automatic Analysis**. El análisis lo hace el CI, que incluye la cobertura.
+2. En **Branches**, renombrar la rama principal de `master` a `main` para que coincida con la del repositorio.
 3. En **My Account → Security**, generar un token y guardarlo como secret `SONAR_TOKEN` del repositorio (`gh secret set SONAR_TOKEN`).
 
 Los checks quedan visibles en el PR. Para hacer obligatorio el control antes de integrar a `main`, se pueden configurar los cinco jobs como comprobaciones requeridas en GitHub. [Reglas de protección de rama](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches)

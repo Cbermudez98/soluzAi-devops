@@ -118,20 +118,27 @@ jobs:
         with:
           name: test-reports
 
-      - name: Check SONAR_TOKEN availability
-        id: token
+      # The SonarQube Cloud free plan only serves the main branch and pull requests,
+      # so pushes to other branches are analysed through their pull request instead.
+      - name: Decide whether to analyse
+        id: decide
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+          EVENT: ${{ github.event_name }}
+          REF: ${{ github.ref }}
         run: |
-          if [ -n "$SONAR_TOKEN" ]; then
-            echo "present=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "present=false" >> "$GITHUB_OUTPUT"
+          if [ -z "$SONAR_TOKEN" ]; then
+            echo "run=false" >> "$GITHUB_OUTPUT"
             echo "::warning::SONAR_TOKEN is not set (fork PR or missing secret); SonarQube analysis skipped."
+          elif [ "$EVENT" = "pull_request" ] || [ "$REF" = "refs/heads/main" ]; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "run=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::SonarQube analysis runs on main and on pull requests; open a PR to analyse this branch."
           fi
 
       - name: SonarQube Cloud scan and Quality Gate
-        if: steps.token.outputs.present == 'true'
+        if: steps.decide.outputs.run == 'true'
         uses: SonarSource/sonarqube-scan-action@70bad232163b09d998ea0707ee80c0ec80798c16 # v8.5.1
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
