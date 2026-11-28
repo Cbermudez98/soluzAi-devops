@@ -1,14 +1,13 @@
 # SoporteIA API
 
 [![CI](https://github.com/Cbermudez98/soluzAi-devops/actions/workflows/ci.yml/badge.svg)](https://github.com/Cbermudez98/soluzAi-devops/actions/workflows/ci.yml)
-[![Deploy GCP](https://github.com/Cbermudez98/soluzAi-devops/actions/workflows/deploy.yml/badge.svg)](https://github.com/Cbermudez98/soluzAi-devops/actions/workflows/deploy.yml)
 
 | Enlace | Contenido |
 |---|---|
 | [📄 Documentación técnica](docs/DOCUMENTACION.md) | Herramientas, justificación, stages de CI y CD, evidencias |
 | [⚙️ Pipeline CI](.github/workflows/ci.yml) | GitHub Actions: lint, pruebas, seguridad, build |
-| [🚀 Pipeline CD](Jenkinsfile) | Jenkins: clonar, probar, build, Trivy, publicar, desplegar |
-| [☸️ Manifiestos K8s](k8s/) | Deployment y Service |
+| [🚀 Pipeline CD](Jenkinsfile) | Jenkins: clonar, probar, construir, escanear y publicar |
+| [☸️ Manifiestos K8s](k8s/) | Manifiestos base para la siguiente fase |
 | [▶️ Ejecuciones](https://github.com/Cbermudez98/soluzAi-devops/actions) | Historial de GitHub Actions |
 
 API en **FastAPI** con arquitectura **Modelo-Vista-Controlador** que simula el servicio de agentes de SoporteIA (Unidad 3 – Laboratorio técnico CI/CD).
@@ -108,20 +107,9 @@ docker run -p 8080:8080 soporteia-api
 
 ## Flujo CI/CD
 
-```
-push / PR ──► CI (GitHub Actions) ─────────► merge a main ──► CD (Jenkins)
-              ├─ Static analysis (ruff)                       1. Checkout
-              ├─ Tests and coverage (≥ 90 %)                  2. Test
-              ├─ Security (Gitleaks, pip-audit)               3. Build Docker image (tag = commit)
-              └─ Image build (smoke test + Trivy)             4. Scan image (Trivy)
-                                                              5. Push image
-                                                              6. Deploy to Kubernetes
-                                                              7. Smoke test (rollback on failure)
-```
-
-- **`.github/workflows/ci.yml`**: CI en cada push o pull request a `main`.
-- **`Jenkinsfile`**: CD agnóstico (registro y clúster parametrizados). Detalle de cada stage en la [documentación técnica](docs/DOCUMENTACION.md#5-pipeline-de-cd--jenkins).
-- **`.github/workflows/deploy.yml`** (adicional): despliega en Cloud Run cuando el CI termina con éxito en `main` (o manualmente con *Run workflow*). Si `GCP_PROJECT_ID` no está configurado, el job se omite.
+- **CI en GitHub Actions** · Cada push o pull request instala dependencias, compila Python, ejecuta análisis estático, pruebas y controles de seguridad. Si pasan, construye la imagen y verifica `/health`. [Configuración de CI](.github/workflows/ci.yml)
+- **CD en Jenkins** · Desde `main`, clona, prueba, construye, escanea y publica una imagen etiquetada con el SHA del commit. El build conserva su digest para el futuro despliegue con Helm en GKE. [Jenkinsfile](Jenkinsfile)
+- **Demostración en Cloud Run** · Workflow adicional de ejecución manual desde `main`, disponible cuando se configuran las variables de GCP. [Configuración del workflow](.github/workflows/deploy.yml)
 
 ### Configuración de GCP (una sola vez)
 

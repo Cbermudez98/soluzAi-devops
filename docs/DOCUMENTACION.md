@@ -1,162 +1,97 @@
-# Documentación técnica – Pipelines CI/CD de SoporteIA API
+# SoporteIA API · Actividad 3
 
-**Asignatura:** Fundamentos de DevOps – Unidad 3, Actividad 3 (Laboratorio técnico)
-**Repositorio:** https://github.com/Cbermudez98/soluzAi-devops
+**Fundamentos de DevOps · Laboratorio técnico de CI/CD**
 
-## 1. Contexto y objetivo
+La Actividad 3 implementa la primera fase de la arquitectura de SoporteIA. GitHub Actions valida el código con cada push o pull request. Jenkins define la entrega de una imagen Docker escaneada y trazable a un commit. La imagen publicada es la entrada para el despliegue posterior con Helm en Kubernetes.
 
-SoporteIA ofrece a tiendas en línea un agente de IA de atención al cliente. Hoy despliega de forma manual cada dos semanas (unas tres horas por salida, rollback a mano), sin pruebas ni seguridad automatizadas (ver documento de arquitectura de la Unidad 2).
+## 1. Contexto y alcance
 
-Este laboratorio implementa la primera fase de la arquitectura propuesta:
+SoporteIA es una plataforma de atención para tiendas en línea. El caso de la Unidad 2 describe entregas manuales cada dos semanas, de unas tres horas por salida, con pruebas manuales y reversión manual. El laboratorio convierte la validación y el empaquetado en pasos repetibles y visibles para desarrollo e infraestructura.
 
-- **CI con GitHub Actions** (`.github/workflows/ci.yml`): valida cada cambio con análisis estático, pruebas, seguridad y build de la imagen.
-- **CD con Jenkins** (`Jenkinsfile`): construye, escanea, publica y despliega la imagen en Kubernetes, en un entorno agnóstico al proveedor.
-
-La aplicación es una API en FastAPI (patrón Modelo-Vista-Controlador) que simula el servicio de agentes: tiendas, pedidos, chat con detección de intenciones y escalamiento a humano. Su documentación OpenAPI está en `/docs`.
-
-## 2. Flujo general
+La [API FastAPI](../app/) representa el servicio de agentes de Python del diseño. Resuelve consultas de tiendas, pedidos y chat con datos en memoria y un agente determinista. Esto permite ejecutar la suite sin acceso a tiendas reales, ADK o Gemini. Las pruebas miden el comportamiento de este prototipo.
 
 ```mermaid
 flowchart LR
-    Dev[Desarrollador] -->|push / PR| GH[GitHub]
-    GH --> CI
-
-    subgraph CI [CI - GitHub Actions]
-        direction TB
-        L[Static analysis<br/>ruff]
-        T[Tests and coverage<br/>pytest ≥ 90 %]
-        S[Security<br/>Gitleaks + pip-audit]
-        B[Image build<br/>smoke test + Trivy]
-        L --> B
-        T --> B
-        S --> B
-    end
-
-    CI -->|falla| X[No se integra]
-    CI -->|pasa y merge a main| CD
-
-    subgraph CD [CD - Jenkins]
-        direction TB
-        C1[Checkout] --> C2[Test]
-        C2 --> C3[Build Docker image<br/>tag = commit]
-        C3 --> C4[Scan image - Trivy]
-        C4 --> C5[Push image]
-        C5 --> C6[Deploy to Kubernetes]
-        C6 --> C7[Smoke test]
-    end
-
-    C5 --> REG[(Docker Hub /<br/>Artifact Registry)]
-    C6 --> K8S[Clúster K8s<br/>staging / production]
-    C7 -->|falla| RB[kubectl rollout undo]
+    Dev[Push o PR en GitHub] --> CI[GitHub Actions]
+    CI --> Checks[Lint, compilación, pytest y seguridad]
+    Checks --> Image[Build de CI, /health y Trivy]
+    Image -->|CI exitoso en main| Jenkins[Jenkins iniciado desde main]
+    Jenkins --> Delivery[Checkout, pruebas, build, Trivy y /health]
+    Delivery --> Registry[Registro Docker con etiqueta del commit y digest]
+    Registry -.->|Fase posterior| Staging[Helm en GKE staging]
+    Staging -.->|Evaluación y carga| Prod[Argo Rollouts en producción]
 ```
 
-## 3. Herramientas seleccionadas y justificación
+## 2. Integración continua con GitHub Actions
 
-| Herramienta | Fase | Por qué se eligió |
+El [workflow de CI](../.github/workflows/ci.yml) ejecuta automáticamente todos los push y pull requests. También admite ejecución manual. Un evento nuevo del mismo tipo sobre la misma referencia cancela la ejecución anterior. El token del workflow tiene permisos de lectura de contenido.
+
+| Job | Pasos y criterio de aceptación |
+|---|---|
+| **Static analysis** | Checkout, instalación en un entorno Python 3.13 y validación con `ruff check` y `ruff format --check`. |
+| **Tests and coverage** | Checkout, instalación aislada, compilación con `compileall` y pruebas con pytest. La cobertura debe alcanzar el 90 %. El job adjunta `coverage.xml` y `junit.xml`. |
+| **Security** | Checkout con historial completo, análisis de secretos con Gitleaks y auditoría de dependencias de ejecución con `pip-audit`. |
+| **Image build** | Espera a los tres jobs anteriores. Construye la imagen local, prueba el arranque mediante `/health` y ejecuta Trivy. Una vulnerabilidad crítica con corrección disponible hace fallar el job. |
+
+Los checks quedan visibles en el PR. Para hacer obligatorio el control antes de integrar a `main`, se pueden configurar los cuatro jobs como comprobaciones requeridas en GitHub. [Reglas de protección de rama](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches)
+
+## 3. Entrega continua con Jenkins
+
+El [Jenkinsfile](../Jenkinsfile) contiene un pipeline declarativo con Docker y Trivy. El registro se configura en el job. Se valida el contenedor que se va a publicar y se archiva su referencia por digest para poder promover esa misma imagen a futuros entornos.
+
+| Stage | Qué hace | Justificación |
 |---|---|---|
-| **GitHub** | Código y versiones | Repositorio único con código, pipelines y manifiestos. Cada cambio tiene autor, revisión e historial (trunk-based sobre `main`). |
-| **GitHub Actions** | Integración continua | Integrado al repositorio, sin servidor que mantener, se dispara en cada push/PR y muestra el resultado en el propio pull request. Ideal para feedback rápido al desarrollador. |
-| **Jenkins** | Entrega continua | Corre dentro de la infraestructura de la empresa, así las credenciales del registro y del clúster no salen de ella. El `Jenkinsfile` versionado convierte en código un proceso que hoy depende de una sola persona. |
-| **Python 3.13 + virtualenv** | Build | Entorno de dependencias aislado y reproducible, igual en local, CI y Jenkins. |
-| **ruff** | Análisis estático | Linter y formateador en una sola herramienta, muy rápido; detecta errores, imports sin uso y malas prácticas (reglas E, F, I, B, UP). |
-| **pytest + pytest-cov** | Pruebas | Pruebas por recurso (tiendas, pedidos, chat, OpenAPI) y unitarias del agente. La cobertura mínima de 90 % evita que entre código sin probar. |
-| **Gitleaks** | Seguridad | Busca llaves y secretos en todo el historial. Crítico porque la plataforma maneja llaves de API de las tiendas. |
-| **pip-audit** | Seguridad | Revisa las dependencias contra la base de vulnerabilidades de PyPI (OSV). |
-| **Docker** | Empaquetado | Imagen inmutable etiquetada con el commit: lo que se prueba es exactamente lo que se despliega. Corre como usuario no root. |
-| **Trivy** | Seguridad | Escanea la imagen y detiene el pipeline si hay CVE críticas, antes de publicarla. |
-| **Docker Hub / Artifact Registry** | Registro | El registro es un parámetro del `Jenkinsfile`; el mismo pipeline sirve para cualquiera. |
-| **Kubernetes + kubectl** | Despliegue | Plataforma objetivo del proyecto. Rolling update sin caída, probes en `/health` y rollback con `rollout undo`. |
+| **Checkout** | Obtiene el código desde SCM y lee el SHA completo de Git. | Relaciona el build y la etiqueta con el código fuente. |
+| **Test** | Instala las dependencias, ejecuta Ruff y pytest con cobertura mínima del 90 % y publica JUnit. | Repite los controles funcionales sobre el código que Jenkins va a empaquetar. |
+| **Build Docker image** | Construye desde el Dockerfile con etiqueta y metadato OCI del commit. | Permite rastrear el ejecutable y evita depender de una etiqueta móvil. |
+| **Scan image (Trivy)** | Bloquea ante vulnerabilidades críticas con corrección disponible. | Revisa la imagen que Jenkins publicaría, incluidos los componentes del sistema. |
+| **Container smoke test** | Arranca la imagen y consulta `/health` desde el contenedor. | Confirma que el proceso real inicia antes de compartir la imagen. |
+| **Publish image** | Autentica el cliente Docker, publica la etiqueta SHA y archiva `reports/image.txt` con la referencia `imagen@sha256:…`. | Da a operaciones una referencia verificable que identifica el mismo artefacto en cada entorno. |
 
-## 4. Pipeline de CI – GitHub Actions
+### Configuración del job
 
-Archivo: [`.github/workflows/ci.yml`](../.github/workflows/ci.yml)
+1. En Jenkins, crear un **Pipeline** con **Pipeline script from SCM**, seleccionar Git, apuntar al [repositorio público](https://github.com/Cbermudez98/soluzAi-devops), configurar la rama `*/main` y dejar `Jenkinsfile` como ruta. Usar un agente Linux con Git, Python 3.13 con `venv`, Docker y Trivy, y los plugins Pipeline, Git, Credentials Binding, JUnit y Timestamper. [Configuración de Pipeline desde SCM](https://www.jenkins.io/doc/book/pipeline/getting-started/)
+2. Configurar `REGISTRY` e `IMAGE_REPO` con un destino donde el agente tenga permiso de escritura. Para Docker Hub, usar `docker.io` y `cuenta/soporteia-api` con una credencial de usuario y token llamada `registry-credentials`. Para Artifact Registry, usar `REGION-docker.pkg.dev` y `PROYECTO/REPOSITORIO/soporteia-api`. Si el agente ya dispone de un helper Docker autenticado, activar `USE_AGENT_REGISTRY_AUTH`.
+3. Para el laboratorio, iniciar el job después de un CI exitoso en `main` y comprobar que el SHA que imprime **Checkout** coincide con el de esa ejecución. Este paso de coordinación es manual. La consola muestra el push y el digest, y Jenkins conserva `reports/image.txt` como artefacto del build.
 
-**Disparadores:** `push` y `pull_request` a `main`, y ejecución manual (`workflow_dispatch`). Si llegan dos pushes seguidos a la misma rama, se cancela la ejecución anterior (`concurrency`).
+## 4. Decisiones respecto a la arquitectura de la Unidad 2
 
-| Job | Steps | Qué valida |
-|---|---|---|
-| **Static analysis** | Checkout → Python → venv + dependencias → `ruff check` → `ruff format --check` | Calidad y estilo del código. Los errores se anotan en el PR. |
-| **Tests and coverage** | Checkout → Python → venv + dependencias → `pytest --cov --cov-fail-under=90` → upload test reports | 31 pruebas automáticas; falla si la cobertura baja de 90 %. Publica `coverage.xml` y `junit.xml` como artefactos. |
-| **Security** | Checkout (historial completo) → Gitleaks → `pip-audit` | Secretos filtrados y librerías vulnerables. |
-| **Image build** | `docker build` → smoke test (`/health`) → Trivy | Solo corre si los tres anteriores pasan. Verifica que la imagen arranca y no tiene CVE críticas. |
+| Área | Aplicación en el laboratorio y evolución |
+|---|---|
+| **Flujo de trabajo** | GitHub aloja código, configuración y resultados de CI. Las etapas versionadas permiten que ambas células revisen y reproduzcan el flujo que antes operaba una sola persona. Jenkins conserva la responsabilidad de la entrega. |
+| **Calidad y seguridad** | Ruff revisa sintaxis, estilo e importaciones en cambios pequeños. Gitleaks y Trivy trasladan las comprobaciones de secretos e imagen al pipeline. `pip-audit` verifica dependencias durante CI. SonarQube aportará el análisis amplio previsto en el diseño y Dependabot propondrá cambios de dependencias por PR. |
+| **Empaquetado y registro** | Docker empaqueta código y entorno de ejecución en la misma imagen. Artifact Registry es el destino de la arquitectura. El mismo Jenkinsfile admite Docker Hub para el laboratorio. El digest facilita promover o volver a seleccionar un artefacto ya publicado. |
+| **Agente y staging** | Pytest comprueba la API y el agente simulado. La arquitectura siguiente incorpora ADK y Gemini, evaluación con promptfoo y pruebas con k6 en staging; la meta de latencia p95 de menos de 3 segundos corresponde a esa fase. |
+| **Despliegue y operación** | GKE, Helm, Argo Rollouts, Terraform, gestión de secretos, monitoreo y telemetría forman parte de la arquitectura objetivo. Los [manifiestos base](../k8s/) sirven de referencia para la fase de Kubernetes. |
+| **Demostración en Cloud Run** | El [workflow de demostración](../.github/workflows/deploy.yml) se inicia manualmente desde `main` con la configuración de GCP del [README](../README.md#configuración-de-gcp-una-sola-vez). Es un entorno adicional. El artefacto de entrega de la Actividad 3 lo define Jenkins. |
 
-Los tres primeros jobs corren en paralelo para dar feedback rápido; el build espera a que todos pasen (`needs`).
+Los controles de CI reducen el tiempo hasta detectar una regresión. La referencia por digest permite que el equipo comparta el resultado de la entrega. La frecuencia de despliegue, el lead time, el tiempo de recuperación y la tasa de fallos son objetivos del proyecto que se medirán cuando exista un entorno de despliegue.
 
-## 5. Pipeline de CD – Jenkins
+## 5. Evidencias y trazabilidad de la rúbrica
 
-Archivo: [`Jenkinsfile`](../Jenkinsfile) (pipeline declarativo)
+| Criterio de la Actividad 3 | Evidencia |
+|---|---|
+| **Automatización de CI** | [Configuración de CI](../.github/workflows/ci.yml) y [ejecución automática por push en `main`](https://github.com/Cbermudez98/soluzAi-devops/actions/runs/46102333743), con cuatro jobs exitosos en el commit `4c50c9b`. La captura corresponde a la versión publicada en ese commit. |
+| **Stages de CD** | [Jenkinsfile](../Jenkinsfile), sección 3 y captura del build local #1 de Jenkins. Las seis etapas terminaron correctamente. |
+| **Herramientas** | Las secciones 2 a 4 explican la función de cada herramienta y su relación con SoporteIA. |
+| **Documentación técnica** | Diagrama del flujo, descripción de etapas, configuración del job y capturas de GitHub Actions y Jenkins en este documento. |
+| **Repositorio** | [GitHub público](https://github.com/Cbermudez98/soluzAi-devops) con [código](../app/), [pruebas](../tests/), [Dockerfile](../Dockerfile), [configuración CI](../.github/workflows/ci.yml), [configuración CD](../Jenkinsfile) y [guía de ejecución](../README.md#desarrollo-local-virtualenv). |
 
-| # | Stage | Qué hace | Justificación |
-|---|---|---|---|
-| 1 | **Checkout** | `checkout scm` y calcula la etiqueta `registro/repo:<commit>` | Garantiza que se despliega exactamente el commit validado. |
-| 2 | **Test** | Crea el venv, ejecuta `ruff` y `pytest`, publica resultados JUnit en Jenkins | Red de seguridad: nada se publica sin pruebas, aunque se lance el job a mano. |
-| 3 | **Build Docker image** | `docker build` con tag del commit y `latest` | Imagen inmutable y trazable (label `org.opencontainers.image.revision`). |
-| 4 | **Scan image (Trivy)** | Falla si hay CVE críticas | Seguridad antes de publicar (*shift-left*). |
-| 5 | **Push image** | `docker login` con la credencial `registry-credentials` y `docker push` | Las credenciales viven en Jenkins, no en el código. |
-| 6 | **Deploy to Kubernetes** | Crea el namespace si no existe, aplica `k8s/`, actualiza la imagen y espera el rollout | Despliegue declarativo y repetible; solo en `main`. |
-| 7 | **Smoke test** | Pod temporal que llama a `http://soporteia-api/health` | Confirma que la nueva versión responde dentro del clúster. |
+![GitHub Actions, ejecución CI 5 con los cuatro jobs exitosos](evidencias/01-ci-ejecucion.png)
 
-**Post-acciones:** si el pipeline falla, ejecuta `kubectl rollout undo` (rollback automático); siempre cierra sesión en el registro, borra las imágenes locales y limpia el workspace.
+La verificación local con Python 3.13 produjo **31 pruebas aprobadas y 99,76 % de cobertura**. Pasaron también el lint y la comprobación de formato. El [job histórico de pruebas y cobertura](https://github.com/Cbermudez98/soluzAi-devops/actions/runs/46102333743/job/140847347852) corresponde al CI mostrado en la captura.
 
-**Parámetros (entorno agnóstico):**
+![Jenkins local, build 1 con las seis etapas exitosas y el artefacto image.txt](evidencias/02-jenkins-etapas.png)
 
-| Parámetro | Por defecto | Uso |
-|---|---|---|
-| `REGISTRY` | `docker.io` | Cualquier registro: Docker Hub, Artifact Registry, ECR, ACR. |
-| `IMAGE_REPO` | `cbermudez98/soporteia-api` | Repositorio de la imagen. |
-| `DEPLOY_ENV` | `staging` | Namespace destino (`staging` o `production`). |
-| `SKIP_DEPLOY` | `false` | Solo construir y publicar. |
+El build #1 de Jenkins se ejecutó sobre una copia local del código de la entrega, con el SHA de prueba `fa2247ff9c010dbcce2b520a5a213b6635b3b097`. Ejecutó 31 pruebas, escaneó la imagen con Trivy, verificó `/health` y publicó en un registro Docker temporal. Se recuperó la imagen desde ese registro usando la referencia que Jenkins archivó en `reports/image.txt`.
 
-**Configuración en Jenkins:**
-
-1. Plugins: *Pipeline*, *Git*, *Credentials Binding*, *JUnit*, *Timestamper*, *Workspace Cleanup*.
-2. Agente con `git`, `docker`, `python3`, `trivy` y `kubectl`.
-3. Credenciales: `registry-credentials` (usuario/contraseña o token) y `kubeconfig` (*Secret file*).
-4. Crear un job **Multibranch Pipeline** apuntando al repositorio (la condición `branch 'main'` requiere multibranch).
-
-**Manifiestos de Kubernetes** ([`k8s/`](../k8s)): `Deployment` con rolling update sin indisponibilidad (`maxUnavailable: 0`), readiness/liveness probes en `/health`, límites de CPU/memoria, usuario no root y sistema de archivos de solo lectura; `Service` `ClusterIP` en el puerto 80.
-
-## 6. Despliegue adicional en GCP (GitHub Actions)
-
-Además de los pipelines pedidos, [`.github/workflows/deploy.yml`](../.github/workflows/deploy.yml) despliega la API en **Cloud Run** cuando el CI pasa en `main`, autenticándose con Workload Identity Federation (sin llaves JSON). Sirve como entorno público para las pruebas de carga con k6 de la siguiente fase. La configuración está en el [README](../README.md#configuración-de-gcp-una-sola-vez).
-
-## 7. Cómo ejecutar localmente
-
-```bash
-python -m venv .venv
-.venv\Scripts\activate          # Windows
-source .venv/bin/activate       # Linux / macOS
-pip install -r requirements-dev.txt
-
-ruff check . && ruff format --check .
-pytest --cov=app
-uvicorn app.main:app --port 8080   # http://localhost:8080/docs
+```text
+127.0.0.1:15000/soporteia-api@sha256:120057165b137c0513f0e89da95816a84135ee164ef3e423b75231d52495b3c0
 ```
 
-## 8. Evidencias
+## Referencias
 
-> Guardar las capturas en `docs/evidencias/` con estos nombres para que se muestren aquí.
-
-### 8.1 GitHub Actions – CI ejecutado automáticamente por un push
-![Lista de ejecuciones del CI](evidencias/01-ci-ejecuciones.png)
-
-### 8.2 GitHub Actions – detalle de los jobs (análisis, pruebas, seguridad, build)
-![Jobs del CI](evidencias/02-ci-jobs.png)
-
-### 8.3 GitHub Actions – pruebas y cobertura
-![Pytest y cobertura](evidencias/03-ci-pruebas.png)
-
-### 8.4 Jenkins – vista de stages del pipeline
-![Stages de Jenkins](evidencias/04-jenkins-stages.png)
-
-### 8.5 Jenkins – consola de la ejecución
-![Consola de Jenkins](evidencias/05-jenkins-consola.png)
-
-### 8.6 API desplegada – Swagger UI
-![Swagger UI](evidencias/06-swagger.png)
-
-## 9. Referencias
-
+- *Guía de actividades. Flujos de entrega eficientes: CI/CD y automatización*, Actividad 3, pp. 7–10.
+- Jiménez Camargo, C. M., Bermúdez Sierra, C. I. y Pinto Román, J. S. (2026). *Arquitectura DevOps para SoporteIA*. Unidad 2, Actividad 2, pp. 2–9.
 - Kim, G., Humble, J., Debois, P., Willis, J. y Forsgren, N. (2022). *Manual de DevOps: Transformación exitosa de equipos, herramientas e infraestructura* (2.ª ed.). dpunkt.
-- Lwakatare, L. E. et al. (2016). Relationship of DevOps to Agile, Lean and Continuous Deployment: A Multivocal Literature Review Study. En *Product-Focused Software Process Improvement* (pp. 399–415). Springer. https://doi.org/10.1007/978-3-319-49094-6_27
 - Turnbull, J. (2014). *The Docker Book: Containerization is the new virtualization*. Turnbull Press.
