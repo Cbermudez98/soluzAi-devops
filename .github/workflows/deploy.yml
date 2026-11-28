@@ -1,11 +1,7 @@
 name: Deploy GCP
 
-# Runs when CI completes successfully on main (or manually).
+# Optional Cloud Run demo, outside the Jenkins delivery flow.
 on:
-  workflow_run:
-    workflows: [CI]
-    types: [completed]
-    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -22,21 +18,14 @@ jobs:
   deploy:
     name: Build, push and deploy to Cloud Run
     runs-on: ubuntu-latest
-    # Deploy only if CI passed and the GCP project is configured.
-    if: >-
-      vars.GCP_PROJECT_ID != '' &&
-      (github.event_name == 'workflow_dispatch' ||
-       github.event.workflow_run.conclusion == 'success')
+    if: vars.GCP_PROJECT_ID != '' && github.ref == 'refs/heads/main'
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
-        with:
-          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
 
       - name: Set image tag
         run: |
-          SHA="${{ github.event.workflow_run.head_sha || github.sha }}"
-          echo "IMAGE=${REGION}-docker.pkg.dev/${PROJECT_ID}/${REPOSITORY}/${SERVICE}:${SHA}" >> "$GITHUB_ENV"
+          echo "IMAGE=${REGION}-docker.pkg.dev/${PROJECT_ID}/${REPOSITORY}/${SERVICE}:${GITHUB_SHA}" >> "$GITHUB_ENV"
 
       - name: Authenticate to GCP
         uses: google-github-actions/auth@v2

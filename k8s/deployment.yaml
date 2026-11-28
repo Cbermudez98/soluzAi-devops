@@ -24,7 +24,7 @@ spec:
         runAsNonRoot: true
       containers:
         - name: api
-          # Jenkins replaces the image with the commit tag (kubectl set image).
+          # Deployment reference for a later phase. Use the published image digest.
           image: docker.io/cbermudez98/soporteia-api:latest
           ports:
             - name: http
