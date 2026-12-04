@@ -6,8 +6,8 @@
 |---|---|
 | [📄 Documentación técnica](docs/DOCUMENTACION.md) | Herramientas, justificación, stages de CI y CD, evidencias |
 | [⚙️ Pipeline CI](.github/workflows/ci.yml) | GitHub Actions: lint, pruebas, seguridad, build |
-| [🚀 Pipeline CD](Jenkinsfile) | Jenkins: clonar, probar, construir, escanear y publicar |
-| [☸️ Manifiestos K8s](k8s/) | Manifiestos base para la siguiente fase |
+| [🚀 Pipeline CD](Jenkinsfile) | Jenkins prueba, publica y despliega por digest en DigitalOcean |
+| [☸️ Despliegue en staging](docs/CD-STAGING.md) | Chart Helm, permisos, prueba HTTP y rollback |
 | [▶️ Ejecuciones](https://github.com/Cbermudez98/soluzAi-devops/actions) | Historial de GitHub Actions |
 
 API en **FastAPI** con arquitectura **Modelo-Vista-Controlador** que simula el servicio de agentes de SoporteIA (Unidad 3 – Laboratorio técnico CI/CD).
@@ -108,7 +108,7 @@ docker run -p 8080:8080 soporteia-api
 ## Flujo CI/CD
 
 - **CI en GitHub Actions** · Cada push o pull request instala dependencias, compila Python, ejecuta análisis estático, pruebas, controles de seguridad y el análisis de calidad en SonarQube Cloud con su Quality Gate. Si pasan, construye la imagen y verifica `/health`. [Configuración de CI](.github/workflows/ci.yml)
-- **CD en Jenkins** · Desde `main`, clona, prueba, construye, escanea y publica una imagen etiquetada con el SHA del commit. El build conserva su digest para el futuro despliegue con Helm en GKE. [Jenkinsfile](Jenkinsfile)
+- **CD en Jenkins** · Jenkins publica la imagen etiquetada con el SHA del commit y despliega su digest con Helm en DigitalOcean. También puede promover el digest de una entrega anterior. [Guía de staging](docs/CD-STAGING.md)
 - **Demostración en Cloud Run** · Workflow adicional de ejecución manual desde `main`, disponible cuando se configuran las variables de GCP. [Configuración del workflow](.github/workflows/deploy.yml)
 
 ### Configuración de GCP (una sola vez)

@@ -1,0 +1,36 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: soporteia-api-health
+  annotations:
+    helm.sh/hook: post-install,post-upgrade,post-rollback
+    helm.sh/hook-delete-policy: before-hook-creation,hook-succeeded
+spec:
+  activeDeadlineSeconds: 60
+  backoffLimit: 1
+  template:
+    spec:
+      restartPolicy: Never
+      automountServiceAccountToken: false
+      {{- with .Values.imagePullSecret }}
+      imagePullSecrets:
+        - name: {{ . | quote }}
+      {{- end }}
+      securityContext:
+        runAsNonRoot: true
+      containers:
+        - name: health
+          image: {{ include "soporteia.image" . }}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+          command: ["python", "-c"]
+          args:
+            - |
+              import json, sys
+              from urllib.request import urlopen
+              with urlopen("http://soporteia-api/health", timeout=5) as response:
+                  result = json.load(response)
+              if result.get("status") != "ok":
+                  sys.exit(f"Unexpected health response: {result}")
+              print(result)
