@@ -7,7 +7,7 @@ pipeline {
     parameters {
         string(name: 'REGISTRY', defaultValue: 'docker.io', trim: true,
                description: 'Registry host, e.g. us-central1-docker.pkg.dev')
-        string(name: 'IMAGE_REPO', defaultValue: 'cbermudez98/soporteia-api', trim: true,
+        string(name: 'IMAGE_REPO', defaultValue: 'jspintor16/soporteia-api', trim: true,
                description: 'Image path in the registry, without a tag')
         string(name: 'PUBLISHED_DIGEST', defaultValue: '', trim: true,
                description: 'Optional sha256 digest from a previously validated build of IMAGE_REPO')
@@ -36,7 +36,7 @@ pipeline {
                     env.IMAGE_NAME = "${params.REGISTRY}/${params.IMAGE_REPO}"
                     env.IMAGE_TAG = "${env.IMAGE_NAME}:${env.GIT_COMMIT}"
                 }
-                echo "Commit ${env.GIT_COMMIT} -> image ${env.IMAGE_TAG}"
+                echo "Pipeline and chart revision: ${env.GIT_COMMIT}"
             }
         }
 
