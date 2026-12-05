@@ -1,0 +1,86 @@
+# Pruebas del burn rate multiventana (Google SRE Workbook, cap. 5), SLO 99,5 % => presupuesto 0,5 %.
+#   rápido: 14,4x en 1 h y 5 min (agota el 2 % del presupuesto mensual en 1 h)
+#   lento:  6x en 6 h y 30 min  (agota el 5 % en 6 h)
+rule_files:
+  - ../rules/slo-burn-rate.yml
+
+evaluation_interval: 1m
+
+tests:
+  # 10 % de 5xx sostenido durante más de 1 h: burn rate 20x => dispara el rápido (y el lento).
+  - interval: 1m
+    input_series:
+      - series: 'http_requests_total{job="soporteia-api",handler="/api/v1/chat",method="POST",status="200"}'
+        values: "0+90x80"
+      - series: 'http_requests_total{job="soporteia-api",handler="/api/v1/chat",method="POST",status="500"}'
+        values: "0+10x80"
+    promql_expr_test:
+      - expr: slo:error_ratio:rate1h{sli="http_5xx"}
+        eval_time: 70m
+        exp_samples:
+          - labels: 'slo:error_ratio:rate1h{sli="http_5xx"}'
+            value: 0.1
+    alert_rule_test:
+      - eval_time: 2m
+        alertname: SoporteIAErrorBudgetBurnFast
+        exp_alerts: []   # todavía pending (for: 2m)
+      - eval_time: 70m
+        alertname: SoporteIAErrorBudgetBurnFast
+        exp_alerts:
+          - exp_labels: {severity: critical, sli: http_5xx}
+            exp_annotations:
+              summary: SoporteIA consume el error budget 14,4 veces más rápido de lo sostenible
+              description: "Burn rate en 1 h (http_5xx): 20x. A este ritmo el presupuesto mensual se agota en menos de 2 días."
+
+  # 4 % de 5xx durante 7 h: burn rate 8x => solo el lento (el rápido exige > 14,4x).
+  - interval: 1m
+    input_series:
+      - series: 'http_requests_total{job="soporteia-api",handler="/api/v1/chat",method="POST",status="200"}'
+        values: "0+96x430"
+      - series: 'http_requests_total{job="soporteia-api",handler="/api/v1/chat",method="POST",status="500"}'
+        values: "0+4x430"
+    alert_rule_test:
+      - eval_time: 7h
+        alertname: SoporteIAErrorBudgetBurnFast
+        exp_alerts: []
+      - eval_time: 7h
+        alertname: SoporteIAErrorBudgetBurnSlow
+        exp_alerts:
+          - exp_labels: {severity: warning, sli: http_5xx}
+            exp_annotations:
+              summary: SoporteIA consume el error budget 6 veces más rápido de lo sostenible
+              description: "Burn rate en 6 h (http_5xx): 8x."
+
+  # Caída de 10 min vista por la sonda externa: 1 h con 16,7 % de sondas fallidas => rápido.
+  - interval: 15s
+    input_series:
+      - series: 'probe_success{job="blackbox",instance="http://api:8080/health"}'
+        values: "1x200 0x39 1x40"
+    alert_rule_test:
+      - eval_time: 62m
+        alertname: SoporteIAErrorBudgetBurnFast
+        exp_alerts:
+          - exp_labels: {severity: critical, sli: probe}
+            exp_annotations:
+              summary: SoporteIA consume el error budget 14,4 veces más rápido de lo sostenible
+              description: "Burn rate en 1 h (probe): 33.33x. A este ritmo el presupuesto mensual se agota en menos de 2 días."
+
+  # Los errores paran a los 60 min: la ventana de 1 h sigue alta (~8x0,5 %), pero la de 5 min
+  # cae a 0 y la alerta se apaga. Para eso existe la ventana corta: avisar solo mientras dura.
+  - interval: 1m
+    input_series:
+      - series: 'http_requests_total{job="soporteia-api",handler="/api/v1/chat",method="POST",status="200"}'
+        values: "0+90x80"
+      - series: 'http_requests_total{job="soporteia-api",handler="/api/v1/chat",method="POST",status="500"}'
+        values: "0+10x60 600x20"
+    alert_rule_test:
+      - eval_time: 61m
+        alertname: SoporteIAErrorBudgetBurnFast
+        exp_alerts:
+          - exp_labels: {severity: critical, sli: http_5xx}
+            exp_annotations:
+              summary: SoporteIA consume el error budget 14,4 veces más rápido de lo sostenible
+              description: "Burn rate en 1 h (http_5xx): 19.69x. A este ritmo el presupuesto mensual se agota en menos de 2 días."
+      - eval_time: 70m
+        alertname: SoporteIAErrorBudgetBurnFast
+        exp_alerts: []

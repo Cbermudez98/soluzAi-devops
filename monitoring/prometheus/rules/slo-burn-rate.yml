@@ -1,0 +1,79 @@
+# Burn rate multiventana del error budget (Google SRE Workbook, cap. 5 "Alerting on SLOs").
+# SLO de disponibilidad 99,5 % => presupuesto de error 0,5 % (0.005).
+# Dos SLI de error: los 5xx que ve la app y las sondas fallidas del blackbox (ve las caídas).
+groups:
+  - name: soporteia-sli
+    interval: 30s
+    rules:
+      - record: slo:error_ratio:rate5m
+        labels:
+          sli: http_5xx
+        expr: |
+          (sum(rate(http_requests_total{job="soporteia-api",handler=~"/api/v1/.*",status=~"5.."}[5m])) or vector(0))
+            /
+          sum(rate(http_requests_total{job="soporteia-api",handler=~"/api/v1/.*"}[5m]))
+      - record: slo:error_ratio:rate5m
+        labels:
+          sli: probe
+        expr: 1 - avg(avg_over_time(probe_success{job="blackbox"}[5m]))
+      - record: slo:error_ratio:rate30m
+        labels:
+          sli: http_5xx
+        expr: |
+          (sum(rate(http_requests_total{job="soporteia-api",handler=~"/api/v1/.*",status=~"5.."}[30m])) or vector(0))
+            /
+          sum(rate(http_requests_total{job="soporteia-api",handler=~"/api/v1/.*"}[30m]))
+      - record: slo:error_ratio:rate30m
+        labels:
+          sli: probe
+        expr: 1 - avg(avg_over_time(probe_success{job="blackbox"}[30m]))
+      - record: slo:error_ratio:rate1h
+        labels:
+          sli: http_5xx
+        expr: |
+          (sum(rate(http_requests_total{job="soporteia-api",handler=~"/api/v1/.*",status=~"5.."}[1h])) or vector(0))
+            /
+          sum(rate(http_requests_total{job="soporteia-api",handler=~"/api/v1/.*"}[1h]))
+      - record: slo:error_ratio:rate1h
+        labels:
+          sli: probe
+        expr: 1 - avg(avg_over_time(probe_success{job="blackbox"}[1h]))
+      - record: slo:error_ratio:rate6h
+        labels:
+          sli: http_5xx
+        expr: |
+          (sum(rate(http_requests_total{job="soporteia-api",handler=~"/api/v1/.*",status=~"5.."}[6h])) or vector(0))
+            /
+          sum(rate(http_requests_total{job="soporteia-api",handler=~"/api/v1/.*"}[6h]))
+      - record: slo:error_ratio:rate6h
+        labels:
+          sli: probe
+        expr: 1 - avg(avg_over_time(probe_success{job="blackbox"}[6h]))
+
+  - name: soporteia-burn-rate
+    rules:
+      # Página: el 2 % del presupuesto de 30 días se gasta en 1 h.
+      - alert: SoporteIAErrorBudgetBurnFast
+        expr: |
+          (slo:error_ratio:rate1h / 0.005) > 14.4
+            and
+          (slo:error_ratio:rate5m / 0.005) > 14.4
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: SoporteIA consume el error budget 14,4 veces más rápido de lo sostenible
+          description: "Burn rate en 1 h ({{ $labels.sli }}): {{ $value | humanize }}x. A este ritmo el presupuesto mensual se agota en menos de 2 días."
+
+      # Ticket: el 5 % del presupuesto se gasta en 6 h.
+      - alert: SoporteIAErrorBudgetBurnSlow
+        expr: |
+          (slo:error_ratio:rate6h / 0.005) > 6
+            and
+          (slo:error_ratio:rate30m / 0.005) > 6
+        for: 15m
+        labels:
+          severity: warning
+        annotations:
+          summary: SoporteIA consume el error budget 6 veces más rápido de lo sostenible
+          description: "Burn rate en 6 h ({{ $labels.sli }}): {{ $value | humanize }}x."

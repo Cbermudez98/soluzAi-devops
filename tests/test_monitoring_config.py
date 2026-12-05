@@ -13,7 +13,8 @@ import yaml
 ROOT = Path(__file__).resolve().parent.parent
 MONITORING = ROOT / "monitoring"
 DASHBOARD = MONITORING / "grafana/dashboards/soporteia-golden-signals.json"
-RULES = MONITORING / "prometheus/rules/slo-alerts.yml"
+RULES_DIR = MONITORING / "prometheus/rules"
+RULE_FILES = sorted(RULES_DIR.glob("*.yml"))
 
 
 def load_yaml(path: Path):
@@ -57,11 +58,13 @@ def test_configmap_embeds_the_same_dashboard(dashboard):
 
 def test_prometheusrule_matches_compose_rules():
     rule = load_yaml(MONITORING / "k8s/prometheusrule.yaml")
-    assert rule["spec"]["groups"] == load_yaml(RULES)["groups"]
+    groups = [g for path in RULE_FILES for g in load_yaml(path)["groups"]]
+    assert rule["spec"]["groups"] == groups
 
 
 def test_every_alert_is_actionable():
-    for group in load_yaml(RULES)["groups"]:
+    groups = [g for path in RULE_FILES for g in load_yaml(path)["groups"]]
+    for group in groups:
         for rule in group["rules"]:
             if "alert" in rule:
                 assert rule["labels"]["severity"] in {"critical", "warning"}, rule["alert"]
