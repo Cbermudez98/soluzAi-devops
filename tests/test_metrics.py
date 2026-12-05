@@ -96,3 +96,10 @@ def test_cancelled_request_is_not_counted_as_server_error():
 
     assert requests_total("unmatched", "POST", "499") == before_499 + 1
     assert requests_total("unmatched", "POST", "500") == before_500
+
+
+def test_redirected_unknown_paths_do_not_create_series(client):
+    # /orders/<id>/ responde 307 sin scope["route"]: con la ruta literal, cada ID sería una serie.
+    response = client.get("/api/v1/orders/abc123/", follow_redirects=False)
+    assert response.status_code == 307
+    assert "abc123" not in client.get("/metrics").text

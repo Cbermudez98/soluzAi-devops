@@ -40,12 +40,15 @@ def route_template(scope: Scope, status: str) -> str:
 
     Se calcula después de enrutar: FastAPI deja la ruta elegida en `scope["route"]`, pero su
     `path_format` no incluye el prefijo de `include_router`, así que se recupera de la URL.
-    Las rutas de Starlette sin `scope["route"]` (`/docs`, `/openapi.json`) que respondieron
-    bien usan su ruta literal; las que no existen se agrupan en `unmatched`.
+    Las rutas fijas de la app sin `scope["route"]` (`/docs`, `/openapi.json`) usan su ruta;
+    todo lo demás (404, redirecciones de barra final con IDs) se agrupa en `unmatched` para
+    que un cliente no pueda crear series nuevas con URLs inventadas.
     """
     route = scope.get("route")
     if route is None:
-        return scope["path"] if int(status) < 400 else UNMATCHED
+        path = scope["path"]
+        static = {getattr(r, "path", None) for r in getattr(scope.get("app"), "routes", ())}
+        return path if int(status) < 400 and path in static and "{" not in path else UNMATCHED
     path = scope["path"]
     for index, char in enumerate(path):
         if char == "/" and route.path_regex.match(path[index:]):
