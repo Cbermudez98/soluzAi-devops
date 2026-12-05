@@ -1,4 +1,5 @@
 # Stack local de observabilidad de SoporteIA: API + Prometheus + Grafana + cAdvisor + blackbox.
+# Alertas: Alertmanager http://localhost:9093 · correos en Mailpit http://localhost:8025
 # Uso (desde la raíz del repo): docker compose -f monitoring/docker-compose.yml up -d --build
 # Grafana: http://localhost:3000 (admin / admin, solo laboratorio) · Prometheus: http://localhost:9090
 # Los puertos se publican solo en 127.0.0.1: Grafana usa credenciales de laboratorio y cAdvisor
@@ -70,6 +71,27 @@ services:
       - /var/lib/docker/:/var/lib/docker:ro
     ports:
       - "127.0.0.1:8081:8080"
+    restart: unless-stopped
+
+  alertmanager:
+    image: prom/alertmanager:v0.28.1
+    container_name: soporteia-alertmanager
+    command:
+      - --config.file=/etc/alertmanager/alertmanager.yml
+      - --storage.path=/alertmanager
+    volumes:
+      - ./alertmanager:/etc/alertmanager:ro
+    ports:
+      - "127.0.0.1:9093:9093"
+    depends_on:
+      - mailpit
+    restart: unless-stopped
+
+  mailpit:
+    image: axllent/mailpit:v1.27
+    container_name: soporteia-mailpit
+    ports:
+      - "127.0.0.1:8025:8025"
     restart: unless-stopped
 
   blackbox:
