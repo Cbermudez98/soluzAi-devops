@@ -16,6 +16,12 @@ class InMemoryDatabase:
         self.orders: dict[str, Order] = {}
         self.conversations: dict[str, Conversation] = {}
 
+    def snapshot[T](self, table: dict[str, T]) -> list[T]:
+        """Copia los valores bajo el lock: recorrer el diccionario mientras otro hilo del
+        threadpool inserta lanza `RuntimeError: dictionary changed size during iteration`."""
+        with self.lock:
+            return list(table.values())
+
     def reset(self) -> None:
         with self.lock:
             self.stores.clear()
