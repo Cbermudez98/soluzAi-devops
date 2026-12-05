@@ -1,5 +1,6 @@
 # Stack local de observabilidad de SoporteIA: API + Prometheus + Grafana + cAdvisor + blackbox.
 # Alertas: Alertmanager http://localhost:9093 · correos en Mailpit http://localhost:8025
+# Logs: Loki (http://localhost:3100) alimentado por Grafana Alloy (http://localhost:12345)
 # Uso (desde la raíz del repo): docker compose -f monitoring/docker-compose.yml up -d --build
 # Grafana: http://localhost:3000 (admin / admin, solo laboratorio) · Prometheus: http://localhost:9090
 # Los puertos se publican solo en 127.0.0.1: Grafana usa credenciales de laboratorio y cAdvisor
@@ -92,6 +93,33 @@ services:
     container_name: soporteia-mailpit
     ports:
       - "127.0.0.1:8025:8025"
+    restart: unless-stopped
+
+  loki:
+    image: grafana/loki:3.5.3
+    container_name: soporteia-loki
+    command: -config.file=/etc/loki/loki.yml
+    volumes:
+      - ./loki/loki.yml:/etc/loki/loki.yml:ro
+    ports:
+      - "127.0.0.1:3100:3100"
+    restart: unless-stopped
+
+  alloy:
+    image: grafana/alloy:v1.10.0
+    container_name: soporteia-alloy
+    command:
+      - run
+      - --server.http.listen-addr=0.0.0.0:12345
+      - --storage.path=/var/lib/alloy/data
+      - /etc/alloy/config.alloy
+    volumes:
+      - ./alloy/config.alloy:/etc/alloy/config.alloy:ro
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    ports:
+      - "127.0.0.1:12345:12345"
+    depends_on:
+      - loki
     restart: unless-stopped
 
   blackbox:

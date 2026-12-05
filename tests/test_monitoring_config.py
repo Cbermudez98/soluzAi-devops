@@ -26,19 +26,25 @@ def dashboard():
     return json.loads(DASHBOARD.read_text(encoding="utf-8"))
 
 
-def test_dashboard_uses_the_provisioned_datasource(dashboard):
-    provisioned = load_yaml(MONITORING / "grafana/provisioning/datasources/prometheus.yml")
-    uid = provisioned["datasources"][0]["uid"]
-    variable = next(v for v in dashboard["templating"]["list"] if v["name"] == "datasource")
-    assert variable["current"]["value"] == uid
+def test_dashboard_uses_the_provisioned_datasources(dashboard):
+    variables = {v["name"]: v for v in dashboard["templating"]["list"]}
+    by_type = {}
+    for name, file in (("datasource", "prometheus.yml"), ("logs", "loki.yml")):
+        provisioned = load_yaml(MONITORING / "grafana/provisioning/datasources" / file)
+        source = provisioned["datasources"][0]
+        assert variables[name]["current"]["value"] == source["uid"]
+        assert variables[name]["query"] == source["type"]
+        by_type[source["type"]] = "${" + name + "}"
     for panel in dashboard["panels"]:
         if panel["type"] != "row":
-            assert panel["datasource"]["uid"] == "${datasource}", panel["title"]
+            assert panel["datasource"]["uid"] == by_type[panel["datasource"]["type"]], panel[
+                "title"
+            ]
 
 
 def test_dashboard_covers_every_golden_signal_row(dashboard):
     rows = [p["title"] for p in dashboard["panels"] if p["type"] == "row"]
-    for signal in ("Resumen SLO", "Tráfico", "Latencia", "Errores", "Saturación", "Infra"):
+    for signal in ("Resumen SLO", "Tráfico", "Latencia", "Errores", "Saturación", "Infra", "Logs"):
         assert any(r.startswith(signal) for r in rows), signal
 
 
