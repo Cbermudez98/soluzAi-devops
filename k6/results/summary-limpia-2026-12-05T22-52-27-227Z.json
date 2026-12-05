@@ -1,0 +1,497 @@
+{
+  "setup_data": {
+    "orders": [
+      {
+        "code": "1001",
+        "id": "778f53fa6d91461c8af1d527da18276e",
+        "status": "en preparación",
+        "store": "tienda-demo"
+      },
+      {
+        "code": "1003",
+        "id": "f82db3444764439a8e0140b39850a0ab",
+        "status": "entregado",
+        "store": "tienda-demo"
+      },
+      {
+        "code": "1005",
+        "id": "250f3096514c461199aa43f4cfada495",
+        "status": "recibido",
+        "store": "tienda-demo"
+      },
+      {
+        "id": "875c3f230197457bb653c339f196c95d",
+        "status": "enviado",
+        "store": "tienda-demo",
+        "code": "1007"
+      },
+      {
+        "code": "1009",
+        "id": "75c8fde85af94e3a8970e3e800e42c2e",
+        "status": "cancelado",
+        "store": "tienda-demo"
+      },
+      {
+        "code": "1011",
+        "id": "f0cd3d2bfe674df8b93710d9af4eff9b",
+        "status": "en preparación",
+        "store": "tienda-demo"
+      },
+      {
+        "code": "1013",
+        "id": "41fffbaa7ea747e6b76b4a7f8827a1a6",
+        "status": "entregado",
+        "store": "tienda-demo"
+      },
+      {
+        "id": "02319c5599bb4f9ba78f94450209b5bb",
+        "status": "recibido",
+        "store": "tienda-demo",
+        "code": "1015"
+      },
+      {
+        "store": "tienda-demo",
+        "code": "1017",
+        "id": "dd79a14cfc1f48f1ab560ac4f7121659",
+        "status": "enviado"
+      },
+      {
+        "code": "1019",
+        "id": "51fe47e915984fecb6e72be6ee42cf56",
+        "status": "cancelado",
+        "store": "tienda-demo"
+      },
+      {
+        "code": "1002",
+        "id": "d64303620eab4b7fa572811469dcfa09",
+        "status": "enviado",
+        "store": "tienda-moda"
+      },
+      {
+        "status": "cancelado",
+        "store": "tienda-moda",
+        "code": "1004",
+        "id": "3e8d9bd99ec8449285d67251294a91de"
+      },
+      {
+        "code": "1006",
+        "id": "02fd9a95be4b48f5bf0645f8c65f0b47",
+        "status": "en preparación",
+        "store": "tienda-moda"
+      },
+      {
+        "code": "1008",
+        "id": "79c89b181472405c9fbe8ef7155898f3",
+        "status": "entregado",
+        "store": "tienda-moda"
+      },
+      {
+        "code": "1010",
+        "id": "e1df7c71cdf241928b07be10f24c2754",
+        "status": "recibido",
+        "store": "tienda-moda"
+      },
+      {
+        "code": "1012",
+        "id": "bec5bd0243ae4e2ab0f979e49ad62dad",
+        "status": "enviado",
+        "store": "tienda-moda"
+      },
+      {
+        "code": "1014",
+        "id": "9d1bf9a08f064368af6d7e7463653ebd",
+        "status": "cancelado",
+        "store": "tienda-moda"
+      },
+      {
+        "id": "7091bb8e8f1846b9a2d999b4791330bf",
+        "status": "en preparación",
+        "store": "tienda-moda",
+        "code": "1016"
+      },
+      {
+        "id": "8f5c5c14f2584a8593e096279186e449",
+        "status": "entregado",
+        "store": "tienda-moda",
+        "code": "1018"
+      },
+      {
+        "store": "tienda-moda",
+        "code": "1020",
+        "id": "4b9a2e93e8ce4ccea4e55c39504a53ac",
+        "status": "recibido"
+      }
+    ]
+  },
+  "root_group": {
+    "groups": [
+      {
+        "name": "soporte",
+        "path": "::soporte",
+        "id": "83189e768261b1a014dc67e87cfdb174",
+        "groups": [],
+        "checks": [
+          {
+            "name": "4xx: payload inválido da 422",
+            "path": "::soporte::4xx: payload inválido da 422",
+            "id": "a05e816a27e914363b61fe351fbe230a",
+            "passes": 1287,
+            "fails": 0
+          },
+          {
+            "name": "chat escalamiento: 200",
+            "path": "::soporte::chat escalamiento: 200",
+            "id": "449dd4cace5a204531dac9a06a438c65",
+            "passes": 3669,
+            "fails": 0
+          },
+          {
+            "id": "ccfaa3b5f40c7432a4ad75469e132a07",
+            "passes": 3669,
+            "fails": 0,
+            "name": "chat escalamiento: escalado",
+            "path": "::soporte::chat escalamiento: escalado"
+          },
+          {
+            "name": "conversaciones: 200",
+            "path": "::soporte::conversaciones: 200",
+            "id": "b0c2b207c04bb17451c7d6d6ac39aca2",
+            "passes": 2877,
+            "fails": 3
+          },
+          {
+            "name": "conversaciones: lista",
+            "path": "::soporte::conversaciones: lista",
+            "id": "a9b541291e5220508b430f582c402f09",
+            "passes": 2877,
+            "fails": 3
+          },
+          {
+            "name": "pedido: 200",
+            "path": "::soporte::pedido: 200",
+            "id": "fde27f77f18a3cc7e114ea48265a1706",
+            "passes": 9074,
+            "fails": 0
+          },
+          {
+            "name": "pedido: código correcto",
+            "path": "::soporte::pedido: código correcto",
+            "id": "3d477eeebd04f97dfebe9d498263a67f",
+            "passes": 9074,
+            "fails": 0
+          },
+          {
+            "name": "4xx: pedido inexistente da 404",
+            "path": "::soporte::4xx: pedido inexistente da 404",
+            "id": "9c4476992953e9b8d02587f768f2f638",
+            "passes": 1233,
+            "fails": 0
+          },
+          {
+            "name": "chat pedido: 200",
+            "path": "::soporte::chat pedido: 200",
+            "id": "c0a55af3fda97e3be88d56bc940dd138",
+            "passes": 10775,
+            "fails": 0
+          },
+          {
+            "passes": 10775,
+            "fails": 0,
+            "name": "chat pedido: intención order_status",
+            "path": "::soporte::chat pedido: intención order_status",
+            "id": "12203498955d17a41d85b127d79604be"
+          },
+          {
+            "name": "chat pedido: menciona el código",
+            "path": "::soporte::chat pedido: menciona el código",
+            "id": "3d9abd8b361f727d8c4a0a7e2eeaa6c6",
+            "passes": 10775,
+            "fails": 0
+          },
+          {
+            "fails": 0,
+            "name": "tiendas: 200",
+            "path": "::soporte::tiendas: 200",
+            "id": "d80e35491e8b2eefcd0ca0b3bfae7f92",
+            "passes": 5466
+          },
+          {
+            "passes": 5466,
+            "fails": 0,
+            "name": "tiendas: incluye tienda-demo",
+            "path": "::soporte::tiendas: incluye tienda-demo",
+            "id": "cd2b834baeaec9cd5baf351c15de2997"
+          },
+          {
+            "id": "709f5297e7d6e7a384e5dd654f70419a",
+            "passes": 4414,
+            "fails": 0,
+            "name": "chat FAQ: 200",
+            "path": "::soporte::chat FAQ: 200"
+          },
+          {
+            "id": "ba00792b25107f4a0522cf8c12282da7",
+            "passes": 4414,
+            "fails": 0,
+            "name": "chat FAQ: responde tiempos de envío",
+            "path": "::soporte::chat FAQ: responde tiempos de envío"
+          },
+          {
+            "name": "chat FAQ: misma conversación",
+            "path": "::soporte::chat FAQ: misma conversación",
+            "id": "c6e29a75b15f0e8514cb73110c020b88",
+            "passes": 4414,
+            "fails": 0
+          },
+          {
+            "name": "historial: 200",
+            "path": "::soporte::historial: 200",
+            "id": "27f9b43d9634ed1a9260bba648d2d190",
+            "passes": 4414,
+            "fails": 0
+          },
+          {
+            "name": "historial: 4 mensajes",
+            "path": "::soporte::historial: 4 mensajes",
+            "id": "522fd6793833f104abe29201b325eb21",
+            "passes": 4414,
+            "fails": 0
+          },
+          {
+            "id": "73dc3b2e42428af9733220b55fcce694",
+            "passes": 1827,
+            "fails": 0,
+            "name": "health: ok",
+            "path": "::soporte::health: ok"
+          }
+        ]
+      }
+    ],
+    "checks": [],
+    "name": "",
+    "path": "",
+    "id": "d41d8cd98f00b204e9800998ecf8427e"
+  },
+  "options": {
+    "summaryTrendStats": [
+      "avg",
+      "med",
+      "p(90)",
+      "p(95)",
+      "p(99)",
+      "max"
+    ],
+    "summaryTimeUnit": "",
+    "noColor": false
+  },
+  "state": {
+    "isStdOutTTY": false,
+    "isStdErrTTY": false,
+    "testRunDurationMs": 510384.21
+  },
+  "metrics": {
+    "data_received": {
+      "contains": "data",
+      "values": {
+        "count": 1354912746,
+        "rate": 2654691.7389940415
+      },
+      "type": "counter"
+    },
+    "http_reqs": {
+      "values": {
+        "count": 45041,
+        "rate": 88.24920347751353
+      },
+      "type": "counter",
+      "contains": "default"
+    },
+    "http_req_sending": {
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "avg": 0.025647521147397774,
+        "med": 0.021,
+        "p(90)": 0.042,
+        "p(95)": 0.052,
+        "p(99)": 0.096,
+        "max": 3.04
+      }
+    },
+    "http_req_duration": {
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "p(90)": 11.992,
+        "p(95)": 26.35,
+        "p(99)": 100.01299999999992,
+        "max": 328.858,
+        "avg": 6.443272551675188,
+        "med": 1.461
+      }
+    },
+    "http_req_blocked": {
+      "contains": "time",
+      "values": {
+        "avg": 0.008777425012763665,
+        "med": 0.006,
+        "p(90)": 0.011,
+        "p(95)": 0.014,
+        "p(99)": 0.034,
+        "max": 5.274
+      },
+      "type": "trend"
+    },
+    "checks": {
+      "contains": "default",
+      "values": {
+        "rate": 0.9999405469678954,
+        "passes": 100914,
+        "fails": 6
+      },
+      "thresholds": {
+        "rate>0.99": {
+          "ok": true
+        }
+      },
+      "type": "rate"
+    },
+    "http_req_duration{expected_response:true}": {
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "avg": 6.438689950708343,
+        "med": 1.461,
+        "p(90)": 11.981,
+        "p(95)": 26.290149999999915,
+        "p(99)": 100.01839999999993,
+        "max": 328.858
+      },
+      "thresholds": {
+        "p(95)<500": {
+          "ok": true
+        }
+      }
+    },
+    "group_duration": {
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "max": 406.341542,
+        "avg": 8.924963831018198,
+        "med": 2.351333,
+        "p(90)": 19.550542,
+        "p(95)": 37.70654149999996,
+        "p(99)": 121.72725419999996
+      }
+    },
+    "iterations": {
+      "contains": "default",
+      "values": {
+        "count": 36211,
+        "rate": 70.9485115144922
+      },
+      "type": "counter"
+    },
+    "http_req_connecting": {
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "avg": 0.0013334295419728693,
+        "med": 0,
+        "p(90)": 0,
+        "p(95)": 0,
+        "p(99)": 0,
+        "max": 2.388
+      }
+    },
+    "http_req_tls_handshaking": {
+      "values": {
+        "p(90)": 0,
+        "p(95)": 0,
+        "p(99)": 0,
+        "max": 0,
+        "avg": 0,
+        "med": 0
+      },
+      "type": "trend",
+      "contains": "time"
+    },
+    "data_sent": {
+      "values": {
+        "count": 7043151,
+        "rate": 13799.703952440064
+      },
+      "type": "counter",
+      "contains": "data"
+    },
+    "vus": {
+      "type": "gauge",
+      "contains": "default",
+      "values": {
+        "value": 2,
+        "min": 1,
+        "max": 150
+      }
+    },
+    "iteration_duration": {
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "max": 1326.171417,
+        "avg": 658.421167540138,
+        "med": 657.626333,
+        "p(90)": 939.658917,
+        "p(95)": 974.869604,
+        "p(99)": 1004.6883952000001
+      }
+    },
+    "vus_max": {
+      "type": "gauge",
+      "contains": "default",
+      "values": {
+        "max": 150,
+        "value": 150,
+        "min": 150
+      }
+    },
+    "http_req_failed": {
+      "thresholds": {
+        "rate<0.005": {
+          "ok": true
+        }
+      },
+      "type": "rate",
+      "contains": "default",
+      "values": {
+        "fails": 45038,
+        "rate": 0.0000666059812171133,
+        "passes": 3
+      }
+    },
+    "http_req_waiting": {
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "avg": 6.193815190604053,
+        "med": 1.365,
+        "p(90)": 10.73,
+        "p(95)": 25.281,
+        "p(99)": 98.68579999999999,
+        "max": 323.599
+      }
+    },
+    "http_req_receiving": {
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "p(90)": 0.15,
+        "p(95)": 1.565,
+        "p(99)": 3.6915999999999998,
+        "max": 53.549,
+        "avg": 0.2238098399236265,
+        "med": 0.047
+      }
+    }
+  }
+}

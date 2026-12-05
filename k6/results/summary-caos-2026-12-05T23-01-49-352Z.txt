@@ -1,0 +1,54 @@
+     █ soporte
+
+       ✗ chat pedido: 200
+        ↳  92% — ✓ 7088 / ✗ 548
+       ✗ chat pedido: intención order_status
+        ↳  92% — ✓ 7088 / ✗ 548
+       ✗ chat pedido: menciona el código
+        ↳  92% — ✓ 7088 / ✗ 548
+       ✓ chat FAQ: 200
+       ✓ chat FAQ: responde tiempos de envío
+       ✓ chat FAQ: misma conversación
+       ✓ historial: 200
+       ✓ historial: 4 mensajes
+       ✗ pedido: 200
+        ↳  10% — ✓ 718 / ✗ 5813
+       ✗ pedido: código correcto
+        ↳  10% — ✓ 718 / ✗ 5813
+       ✗ health: ok
+        ↳  93% — ✓ 1122 / ✗ 79
+       ✗ chat escalamiento: 200
+        ↳  93% — ✓ 2361 / ✗ 165
+       ✗ chat escalamiento: escalado
+        ↳  93% — ✓ 2361 / ✗ 165
+       ✗ 4xx: pedido inexistente da 404
+        ↳  92% — ✓ 884 / ✗ 75
+       ✗ conversaciones: 200
+        ↳  92% — ✓ 1862 / ✗ 155
+       ✗ conversaciones: lista
+        ↳  92% — ✓ 1862 / ✗ 155
+       ✗ tiendas: 200
+        ↳  92% — ✓ 3609 / ✗ 277
+       ✗ tiendas: incluye tienda-demo
+        ↳  92% — ✓ 3609 / ✗ 277
+       ✗ 4xx: payload inválido da 422
+        ↳  90% — ✓ 841 / ✗ 89
+
+   ✗ checks.........................: 78.88% ✓ 54946     ✗ 14707
+     data_received..................: 663 MB 1.3 MB/s
+     data_sent......................: 4.6 MB 9.0 kB/s
+     group_duration.................: avg=276.93ms med=2.65ms   p(90)=992.99ms p(95)=2.08s  p(99)=4.42s  max=15s    
+     http_req_blocked...............: avg=10.73µs  med=6µs      p(90)=12µs     p(95)=16µs   p(99)=85µs   max=3.82ms 
+     http_req_connecting............: avg=2.44µs   med=0s       p(90)=0s       p(95)=0s     p(99)=0s     max=1.08ms 
+     http_req_duration..............: avg=227.43ms med=1.85ms   p(90)=968.15ms p(95)=1.98s  p(99)=3.18s  max=15s    
+     ✗ { expected_response:true }...: avg=244.1ms  med=2.06ms   p(90)=1.08s    p(95)=2.09s  p(99)=3.29s  max=4.35s  
+   ✗ http_req_failed................: 23.09% ✓ 7201      ✗ 23981
+     http_req_receiving.............: avg=259.66µs med=50µs     p(90)=151µs    p(95)=1.01ms p(99)=3.82ms max=107.6ms
+     http_req_sending...............: avg=27.26µs  med=21µs     p(90)=44µs     p(95)=56µs   p(99)=109µs  max=16.4ms 
+     http_req_tls_handshaking.......: avg=0s       med=0s       p(90)=0s       p(95)=0s     p(99)=0s     max=0s     
+     http_req_waiting...............: avg=227.15ms med=1.74ms   p(90)=968.13ms p(95)=1.98s  p(99)=3.18s  max=15s    
+     http_reqs......................: 31182  61.037134/s
+     iteration_duration.............: avg=928.32ms med=706.48ms p(90)=1.63s    p(95)=2.75s  p(99)=4.99s  max=16s    
+     iterations.....................: 25686  50.279002/s
+     vus............................: 1      min=1       max=150
+     vus_max........................: 150    min=150     max=150
