@@ -2,6 +2,8 @@
 //
 //   k6 run k6/load-test.js                          # corrida completa (~8,5 min)
 //   k6 run -e SMOKE=1 k6/load-test.js               # humo (30 s)
+//   k6 run -e PROFILE=steady -e RUN_NAME=experimentos k6/load-test.js
+//                                                   # carga constante (13 min) para k6/chaos-experiments.sh
 //   k6 run -e BASE_URL=http://host:8080 -e RUN_NAME=caos k6/load-test.js
 //   (los resúmenes van a RESULTS_DIR, por defecto k6/results relativo al directorio actual;
 //   textSummary se descarga de jslib.k6.io, así que la primera corrida necesita red)
@@ -16,7 +18,9 @@ import { textSummary } from 'https://jslib.k6.io/k6-summary/0.1.0/index.js';
 const BASE_URL = (__ENV.BASE_URL || 'http://localhost:8080').replace(/\/$/, '');
 const API = `${BASE_URL}/api/v1`;
 const RESULTS_DIR = (__ENV.RESULTS_DIR || 'k6/results').replace(/\/$/, '');
-const RUN_NAME = __ENV.RUN_NAME || (__ENV.SMOKE ? 'smoke' : 'carga');
+const PROFILE = __ENV.SMOKE ? 'smoke' : __ENV.PROFILE || 'full';
+const RUN_NAME = __ENV.RUN_NAME || (PROFILE === 'full' ? 'carga' : PROFILE);
+const STEADY_VUS = Number(__ENV.STEADY_VUS || 20);
 const SPIKE_VUS = Number(__ENV.SPIKE_VUS || 150);
 const STORES = ['tienda-demo', 'tienda-moda'];
 const JSON_HEADERS = { 'Content-Type': 'application/json' };
@@ -30,13 +34,23 @@ const FULL_STAGES = [
   { duration: '1m30s', target: 0, name: 'bajada' },
 ];
 const SMOKE_STAGES = [{ duration: '30s', target: 2, name: 'smoke' }];
+// Carga constante: cada experimento de caos se compara contra el mismo estado estable.
+const STEADY_STAGES = [
+  { duration: '30s', target: STEADY_VUS, name: 'subida' },
+  { duration: __ENV.STEADY_DURATION || '12m', target: STEADY_VUS, name: 'estable' },
+  { duration: '30s', target: 0, name: 'bajada' },
+];
+const STAGES = { full: FULL_STAGES, smoke: SMOKE_STAGES, steady: STEADY_STAGES };
+if (!STAGES[PROFILE]) {
+  throw new Error(`PROFILE desconocido: ${PROFILE} (usa full, smoke o steady)`);
+}
 
 export const options = {
   scenarios: {
     soporte: {
       executor: 'ramping-vus',
       startVUs: 1,
-      stages: (__ENV.SMOKE ? SMOKE_STAGES : FULL_STAGES).map(({ duration, target }) => ({
+      stages: STAGES[PROFILE].map(({ duration, target }) => ({
         duration,
         target,
       })),

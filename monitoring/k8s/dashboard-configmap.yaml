@@ -920,7 +920,7 @@ data:
           "type": "timeseries",
           "id": 16,
           "title": "Latencia p50 / p95 / p99 (SLO p95 < 500 ms)",
-          "description": "Percentiles desde el histograma, nunca promedios. La línea roja es el umbral del SLO.",
+          "description": "Percentiles desde el histograma, nunca promedios. La línea roja es el umbral del SLO. La sonda externa (blackbox, una solicitud cada 5 s) mide lo que ve un cliente, red incluida: si sube y los percentiles de la app no, el problema está fuera del proceso.",
           "datasource": {
             "type": "prometheus",
             "uid": "${datasource}"
@@ -958,6 +958,15 @@ data:
               "expr": "histogram_quantile(0.99, sum by (le) (rate(http_request_duration_seconds_bucket{job=\"soporteia-api\",handler=~\"/api/v1/.*\"}[$__rate_interval])))",
               "legendFormat": "p99",
               "refId": "C"
+            },
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${datasource}"
+              },
+              "expr": "max(probe_duration_seconds{job=\"blackbox\"})",
+              "legendFormat": "sonda externa",
+              "refId": "D"
             }
           ],
           "fieldConfig": {

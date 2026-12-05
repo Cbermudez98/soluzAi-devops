@@ -35,8 +35,7 @@ trap restore EXIT
 
 now() { TZ=America/Bogota date '+%Y-%m-%d %H:%M:%S %Z'; }
 log() {
-  local line="| $(now) | +$(($(date +%s) - start))s | $1 |"
-  echo "$line" | tee -a "$timeline"
+  echo "| $(now) | +$(($(date +%s) - start))s | $1 |" | tee -a "$timeline"
 }
 wait_until() { # espera hasta el segundo $1 desde el arranque
   local remaining=$(($1 - ($(date +%s) - start)))
