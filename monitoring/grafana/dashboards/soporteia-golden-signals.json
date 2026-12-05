@@ -343,8 +343,8 @@
     {
       "type": "stat",
       "id": 6,
-      "title": "Error budget restante",
-      "description": "1 − (tasa de error / 0,5 %). 100 % = presupuesto intacto; ≤ 0 % = SLO de disponibilidad incumplido en el rango.",
+      "title": "Error budget restante (rango)",
+      "description": "1 − (tasa de 5xx / 0,5 %) en el rango seleccionado del dashboard, no en una ventana de 28/30 días. 100 % = presupuesto intacto; ≤ 0 % = SLO incumplido en el rango.",
       "datasource": {
         "type": "prometheus",
         "uid": "${datasource}"
@@ -431,7 +431,7 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "sum(up{job=\"soporteia-api\"})",
+          "expr": "sum(up{job=\"soporteia-api\"}) or vector(0)",
           "legendFormat": "__auto",
           "refId": "A",
           "instant": true,
@@ -1509,7 +1509,7 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "sum(up{job=\"soporteia-api\"})",
+          "expr": "sum(up{job=\"soporteia-api\"}) or vector(0)",
           "legendFormat": "instancias raspables (up)",
           "refId": "A"
         },

@@ -42,12 +42,25 @@ groups:
           description: "Tasa de 5xx en 5 min: {{ $value | humanizePercentage }}."
 
       # Si la API está caída no expone métricas y las tres reglas anteriores no se pueden
-      # evaluar; esta regla cubre ese caso.
-      - alert: SoporteIAInstanceDown
-        expr: up{job="soporteia-api"} == 0
+      # evaluar. Esta regla mide la disponibilidad desde fuera (blackbox exporter): una caída
+      # de un minuto ya la deja por debajo del SLO en la ventana de 5 min.
+      - alert: SoporteIASyntheticAvailabilityBelowSLO
+        expr: avg_over_time(probe_success{job="blackbox"}[5m]) < 0.995
         for: 1m
         labels:
           severity: critical
         annotations:
+          summary: Disponibilidad externa de SoporteIA por debajo del SLO (99,5 %)
+          description: "Sondas a /health exitosas en 5 min: {{ $value | humanizePercentage }}."
+
+      # Ninguna instancia raspable. "or vector(0)" cubre Kubernetes sin pods, donde el target
+      # desaparece en lugar de quedar con up == 0.
+      - alert: SoporteIAInstanceDown
+        expr: (sum(up{job="soporteia-api"}) or vector(0)) == 0
+        for: 1m
+        labels:
+          severity: critical
+          job: soporteia-api
+        annotations:
           summary: SoporteIA no responde a Prometheus
-          description: "{{ $labels.instance }} lleva más de 1 min sin poder rasparse."
+          description: "No hay ninguna instancia de soporteia-api que Prometheus pueda raspar."
