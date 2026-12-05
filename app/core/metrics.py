@@ -11,6 +11,7 @@ import time
 from prometheus_client import Counter, Gauge, Histogram
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
+from app.core.access_log import log_request
 from app.core.config import settings
 
 UNMATCHED = "unmatched"
@@ -86,6 +87,9 @@ class PrometheusMiddleware:
             # Una excepción sin respuesta la convierte ServerErrorMiddleware en un 500.
             status = status or "500"
             handler = route_template(scope, status)
-            LATENCY.labels(handler, method, status).observe(time.perf_counter() - start)
+            duration = time.perf_counter() - start
+            LATENCY.labels(handler, method, status).observe(duration)
             REQUESTS.labels(handler, method, status).inc()
             in_progress.dec()
+            if not (scope["path"] in settings.access_log_skip and int(status) < 400):
+                log_request(handler, method, status, duration)
