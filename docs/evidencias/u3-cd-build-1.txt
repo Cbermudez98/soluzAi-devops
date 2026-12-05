@@ -1,0 +1,16 @@
+Job: soporteia-u3-staging #1
+Resultado: SUCCESS
+Imagen archivada y desplegada: docker.io/jspintor16/soporteia-api@sha256:c345df1aeb1d3af9b7b70376c54b3da2097cea97addc1315e9aa25933bfe7b16
+Deployment: 1/1 Ready
+Sonda restaurada o activa: /health
+GET /health (Service): {"status":"ok"}
+
+Checking out Revision 8263faacdc854978af0859d944ee38c1dcd4c6cf (origin/feature/u3-cd-digitalocean)
+[2026-12-04T23:29:34.843Z] Checking out Revision 8263faacdc854978af0859d944ee38c1dcd4c6cf (origin/feature/u3-cd-digitalocean)
+[2026-12-04T23:29:49.622Z] + echo 'Deploying docker.io/jspintor16/soporteia-api@sha256:c345df1aeb1d3af9b7b70376c54b3da2097cea97addc1315e9aa25933bfe7b16 to soporteia'
+[2026-12-04T23:29:49.622Z] Deploying docker.io/jspintor16/soporteia-api@sha256:c345df1aeb1d3af9b7b70376c54b3da2097cea97addc1315e9aa25933bfe7b16 to soporteia
+[2026-12-04T23:29:49.622Z] + helm upgrade --install soporteia-api k8s/chart -n soporteia --set-string 'image=docker.io/jspintor16/soporteia-api@sha256:c345df1aeb1d3af9b7b70376c54b3da2097cea97addc1315e9aa25933bfe7b16' --set-string 'imagePullSecret=' --set-string 'readinessPath=/health' --atomic --wait --timeout 5m
+[2026-12-04T23:30:04.740Z] STATUS: deployed
+[2026-12-04T23:30:04.740Z] REVISION: 1
+[2026-12-04T23:30:05.706Z] REVISION	UPDATED                 	STATUS  	CHART              	APP VERSION	DESCRIPTION
+Finished: SUCCESS
