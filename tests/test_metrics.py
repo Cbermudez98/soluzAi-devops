@@ -1,3 +1,6 @@
+import asyncio
+
+import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 from prometheus_client import REGISTRY
@@ -71,3 +74,25 @@ def test_unhandled_exception_recorded_as_500():
 
     assert requests_total("/boom", "GET", "500") == before + 1
     assert REGISTRY.get_sample_value("http_requests_in_progress", {"method": "GET"}) == 0
+
+
+def test_docs_pages_labelled_with_their_path(client):
+    before = requests_total("/docs", "GET", "200")
+    client.get("/docs")
+    assert requests_total("/docs", "GET", "200") == before + 1
+
+
+def test_cancelled_request_is_not_counted_as_server_error():
+    async def cancelled_app(scope, receive, send):
+        raise asyncio.CancelledError
+
+    middleware = PrometheusMiddleware(cancelled_app)
+    scope = {"type": "http", "path": "/api/v1/chat", "method": "POST"}
+    before_500 = requests_total("unmatched", "POST", "500")
+    before_499 = requests_total("unmatched", "POST", "499")
+
+    with pytest.raises(asyncio.CancelledError):
+        asyncio.run(middleware(scope, None, None))
+
+    assert requests_total("unmatched", "POST", "499") == before_499 + 1
+    assert requests_total("unmatched", "POST", "500") == before_500

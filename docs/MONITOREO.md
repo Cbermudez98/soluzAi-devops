@@ -20,6 +20,8 @@ Requisitos: Docker con Compose v2. Desde la raíz del repositorio:
 docker compose -f monitoring/docker-compose.yml up -d --build
 ```
 
+Los puertos se publican solo en `127.0.0.1`: Grafana usa credenciales de laboratorio y cAdvisor corre privilegiado.
+
 | Servicio | URL | Para qué |
 |---|---|---|
 | API | http://localhost:8080 (`/metrics`) | la aplicación, limitada a **0,5 CPU / 256 MiB** como el Deployment de Kubernetes |
@@ -56,7 +58,10 @@ monitoring/
 | `http_requests_in_progress` | gauge | `method` | saturación |
 | `process_*` | (por defecto) | — | apoyo |
 
-- `handler` es la **plantilla** de la ruta (`/api/v1/orders/{order_id}`), nunca el ID real, para acotar la cardinalidad. Las rutas inexistentes se agrupan como `unmatched`.
+- `handler` es la **plantilla** de la ruta (`/api/v1/orders/{order_id}`), nunca el ID real, para acotar la cardinalidad.
+  - Las rutas inexistentes se agrupan como `unmatched`.
+  - Las páginas de documentación (`/docs`, `/openapi.json`) usan su ruta literal.
+- Un cliente que cierra la conexión antes de la respuesta se registra con `status="499"`, no como 5xx.
 - La etiqueta `status` en el histograma permite separar la latencia de las solicitudes exitosas de la de las fallidas.
 - `/metrics` no tiene autenticación. Solo publica plantillas de ruta y contadores, sin datos de clientes, y en Kubernetes el Service es interno (ClusterIP). Si la API se publica con un ingress, hay que bloquear `/metrics` allí.
 
@@ -70,7 +75,7 @@ monitoring/
 | Resumen SLO | Disponibilidad sintética | `avg_over_time(probe_success{job="blackbox"}[$__range])` | errores · ve las caídas totales |
 | Resumen SLO | Latencia p95 | `histogram_quantile(0.95, sum by (le)(rate(http_request_duration_seconds_bucket{API}[$__range])))` | latencia · < 500 ms |
 | Resumen SLO | Errores 5xx | `sum(increase(...{API,status=~"5.."}[$__range])) / sum(increase(...{API}[$__range]))` | errores · < 0,5 % |
-| Resumen SLO | Error budget restante | `1 - (tasa_5xx / 0.005)` | errores |
+| Resumen SLO | Error budget restante (rango) | `1 - (tasa_5xx / 0.005)` en el rango seleccionado, no en 28/30 días | errores |
 | Resumen SLO | Instancias arriba | `sum(up{job="soporteia-api"})` | disponibilidad |
 | Tráfico | RPS negocio vs. /health | `sum(rate(http_requests_total{API}[$__rate_interval]))` y lo mismo con `handler="/health"` | tráfico |
 | Tráfico | RPS por ruta y método | `sum by (method, handler)(rate(http_requests_total{API}[...]))` | tráfico |
@@ -95,12 +100,26 @@ Las consultas de contenedor tienen la forma `(…{name="soporteia-api"}) or (…
 
 ## Alertas
 
-`monitoring/prometheus/rules/slo-alerts.yml` se carga en el Prometheus de Compose. Todas las reglas se evalúan sobre ventanas de 5 min y esperan 2 min antes de disparar:
+`monitoring/prometheus/rules/slo-alerts.yml` se carga en el Prometheus de Compose. Las reglas del SLO se evalúan sobre ventanas de 5 min:
 
-- `SoporteIAAvailabilityBelowSLO`: disponibilidad < 99,5 %.
-- `SoporteIALatencyP95AboveSLO`: p95 > 500 ms.
-- `SoporteIA5xxRateAboveSLO`: 5xx > 0,5 %.
-- `SoporteIAInstanceDown`: `up == 0` durante 1 min. Cubre la caída total, cuando la app no expone métricas y las tres reglas anteriores no se pueden evaluar.
+| Alerta | Condición | Espera |
+|---|---|---|
+| `SoporteIAAvailabilityBelowSLO` | disponibilidad (no-5xx / total) < 99,5 % | 2 min |
+| `SoporteIALatencyP95AboveSLO` | p95 > 500 ms | 2 min |
+| `SoporteIA5xxRateAboveSLO` | 5xx > 0,5 % | 2 min |
+| `SoporteIASyntheticAvailabilityBelowSLO` | sondas exitosas del blackbox en 5 min < 99,5 % | 1 min |
+| `SoporteIAInstanceDown` | ninguna instancia raspable: `(sum(up) or vector(0)) == 0` | 1 min |
+
+Las dos últimas cubren la caída total. Una app detenida no expone métricas, así que las tres primeras no se pueden evaluar. En la primera corrida de caos, `InstanceDown` (que entonces era `up == 0`) solo llegó a *pending* durante una caída de 62 s. Por eso se agregó la regla sobre la sonda externa, y `or vector(0)` cubre Kubernetes sin pods, donde el target desaparece en lugar de quedar en 0.
+
+**Pruebas de las reglas** (`promtool test rules`): `monitoring/prometheus/tests/slo-alerts.test.yml` reproduce con series sintéticas la caída de 75 s, el target que desaparece, el tráfico sano y un 2 % de 5xx con p95 lento.
+
+```bash
+docker run --rm -v "$PWD/monitoring/prometheus:/p" -w /p/tests --entrypoint promtool \
+  prom/prometheus:v3.5.0 test rules slo-alerts.test.yml
+```
+
+`tests/test_monitoring_config.py`, que corre en el CI con pytest, comprueba que el ConfigMap y la PrometheusRule coinciden con sus fuentes, que el dashboard usa el datasource provisionado y que el Compose imita los límites del Deployment.
 
 ## Kubernetes (kube-prometheus-stack)
 
@@ -136,7 +155,7 @@ k6 run -e SMOKE=1 k6/load-test.js                        # humo de 30 s
 - **Checks de contenido**: código del pedido en la respuesta, intención detectada, conversación escalada, número de mensajes del historial, etc.
 - **Etapas**: smoke 30 s → rampa 1 min a 20 VU → carga sostenida 4 min → pico 30 s + 1 min a 150 VU → bajada 1 min 30 s.
 - **Thresholds (SLO)**: `http_req_failed < 0.5 %`, `p(95) < 500 ms`, `checks > 99 %`.
-- **Resultados**: se guardan en `k6/results/summary-<corrida>-<fecha>.{json,txt}`.
+- **Resultados**: se guardan en `k6/results/summary-<corrida>-<fecha>.{json,txt}`, o en `RESULTS_DIR` si se define. El resumen en texto usa la librería `k6-summary` de jslib.k6.io, así que la primera corrida necesita red.
 
 ### Caos controlado (incidente del post-mortem)
 
@@ -169,7 +188,7 @@ Resumen: [`k6/results/summary-limpia-*.txt`](../k6/results/) · Captura: [03](ev
 
 **Hallazgos** (los encontró el monitoreo y no se corrigieron en esta entrega):
 
-1. **5xx reales por una condición de carrera.** Las 3 fallas son `500` en `GET /api/v1/conversations` con `RuntimeError: dictionary changed size during iteration`. Los endpoints síncronos corren en un *threadpool*, y `ConversationRepository.list` (`app/models/repositories.py`) recorre `conversations.values()` mientras `POST /chat` inserta en el mismo diccionario desde otro hilo. Aparecen en el panel *Errores 5xx por segundo por ruta*. Siguen dentro del SLO, pero crecen con la concurrencia: en la corrida con caos fueron 12.
+1. **5xx reales por una condición de carrera** (*corregido después*, ver abajo). Las 3 fallas son `500` en `GET /api/v1/conversations` con `RuntimeError: dictionary changed size during iteration`. Los endpoints síncronos corren en un *threadpool*, y `ConversationRepository.list` (`app/models/repositories.py`) recorre `conversations.values()` mientras `POST /chat` inserta en el mismo diccionario desde otro hilo. Aparecen en el panel *Errores 5xx por segundo por ruta*. Siguen dentro del SLO, pero crecen con la concurrencia: en la corrida con caos fueron 12. **Corrección**: las lecturas copian los valores bajo el mismo lock que usan las escrituras (`InMemoryDatabase.snapshot`). `tests/test_repositories.py` reproduce la carrera de forma determinista.
 2. **La memoria crece sin límite.** Las conversaciones se guardan en memoria. El working set pasó de 17 % a 30 % del límite en 9 min, y la predicción a 1 h (`predict_linear`) cruza el 100 %, es decir, terminaría en un OOM kill. Es el típico caso de saturación que se ve venir antes de que ocurra.
 
 ### Corrida con caos (17:53–18:02) — incidente simulado

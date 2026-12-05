@@ -25,6 +25,14 @@ mkdir -p "$here/results"
 timeline="$here/results/chaos-timeline-$(date '+%Y-%m-%dT%H-%M-%S').md"
 start=$(date +%s)
 
+# Si el script se interrumpe (Ctrl-C) o falla, deja la API arriba y con su límite normal;
+# si no, la siguiente corrida "limpia" quedaría invalidada en silencio.
+restore() {
+  docker start "$CONTAINER" >/dev/null 2>&1 || true
+  docker update --cpus "$NORMAL_CPUS" "$CONTAINER" >/dev/null 2>&1 || true
+}
+trap restore EXIT
+
 now() { TZ=America/Bogota date '+%Y-%m-%d %H:%M:%S %Z'; }
 log() {
   local line="| $(now) | +$(($(date +%s) - start))s | $1 |"
@@ -55,7 +63,14 @@ log "API detenida"
 wait_until $((STOP_AT + DOWN_FOR))
 log "docker start $CONTAINER — inicio de la recuperación"
 docker start "$CONTAINER" >/dev/null
-until curl -fsS --max-time 1 "$HEALTH_URL" >/dev/null 2>&1; do sleep 0.5; done
+deadline=$(($(date +%s) + 60))
+until curl -fsS --max-time 1 "$HEALTH_URL" >/dev/null 2>&1; do
+  if (($(date +%s) > deadline)); then
+    log "ERROR: la API no respondió /health en 60 s"
+    exit 1
+  fi
+  sleep 0.5
+done
 log "API recuperada: /health responde 200"
 
 wait_until "$THROTTLE_AT"

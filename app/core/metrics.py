@@ -5,6 +5,7 @@ acotar la cardinalidad), el método y el código de estado, de modo que la laten
 solicitudes exitosas y la de las fallidas se puedan consultar por separado.
 """
 
+import asyncio
 import time
 
 from prometheus_client import Counter, Gauge, Histogram
@@ -13,6 +14,8 @@ from starlette.types import ASGIApp, Message, Receive, Scope, Send
 from app.core.config import settings
 
 UNMATCHED = "unmatched"
+# Convención de nginx: el cliente cerró la conexión antes de recibir respuesta.
+CLIENT_CLOSED = "499"
 
 REQUESTS = Counter(
     "http_requests_total",
@@ -32,15 +35,17 @@ IN_PROGRESS = Gauge(
 )
 
 
-def route_template(scope: Scope) -> str:
+def route_template(scope: Scope, status: str) -> str:
     """Plantilla de la ruta que atendió la solicitud, p. ej. `/api/v1/orders/{order_id}`.
 
     Se calcula después de enrutar: FastAPI deja la ruta elegida en `scope["route"]`, pero su
     `path_format` no incluye el prefijo de `include_router`, así que se recupera de la URL.
+    Las rutas de Starlette sin `scope["route"]` (`/docs`, `/openapi.json`) que respondieron
+    bien usan su ruta literal; las que no existen se agrupan en `unmatched`.
     """
     route = scope.get("route")
     if route is None:
-        return UNMATCHED
+        return scope["path"] if int(status) < 400 else UNMATCHED
     path = scope["path"]
     for index, char in enumerate(path):
         if char == "/" and route.path_regex.match(path[index:]):
@@ -58,7 +63,7 @@ class PrometheusMiddleware:
             return
 
         method = scope["method"]
-        status = "500"
+        status: str | None = None  # None = todavía no se envió respuesta
 
         async def send_wrapper(message: Message) -> None:
             nonlocal status
@@ -71,8 +76,13 @@ class PrometheusMiddleware:
         start = time.perf_counter()
         try:
             await self.app(scope, receive, send_wrapper)
+        except asyncio.CancelledError:
+            status = status or CLIENT_CLOSED
+            raise
         finally:
-            handler = route_template(scope)
+            # Una excepción sin respuesta la convierte ServerErrorMiddleware en un 500.
+            status = status or "500"
+            handler = route_template(scope, status)
             LATENCY.labels(handler, method, status).observe(time.perf_counter() - start)
             REQUESTS.labels(handler, method, status).inc()
             in_progress.dec()

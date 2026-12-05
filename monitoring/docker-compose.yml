@@ -1,6 +1,8 @@
 # Stack local de observabilidad de SoporteIA: API + Prometheus + Grafana + cAdvisor + blackbox.
 # Uso (desde la raíz del repo): docker compose -f monitoring/docker-compose.yml up -d --build
 # Grafana: http://localhost:3000 (admin / admin, solo laboratorio) · Prometheus: http://localhost:9090
+# Los puertos se publican solo en 127.0.0.1: Grafana usa credenciales de laboratorio y cAdvisor
+# corre privilegiado con el socket de Docker, así que no deben quedar expuestos a la red.
 name: soporteia-monitoring
 
 services:
@@ -9,7 +11,7 @@ services:
     image: soporteia-api:local
     container_name: soporteia-api
     ports:
-      - "8080:8080"
+      - "127.0.0.1:8080:8080"
     # Mismos límites que el Deployment de Kubernetes (500m CPU, 256Mi).
     cpus: 0.5
     mem_limit: 256m
@@ -26,7 +28,7 @@ services:
       - ./prometheus:/etc/prometheus:ro
       - prometheus-data:/prometheus
     ports:
-      - "9090:9090"
+      - "127.0.0.1:9090:9090"
     restart: unless-stopped
 
   grafana:
@@ -45,7 +47,7 @@ services:
       - ./grafana/dashboards:/var/lib/grafana/dashboards:ro
       - grafana-data:/var/lib/grafana
     ports:
-      - "3000:3000"
+      - "127.0.0.1:3000:3000"
     depends_on:
       - prometheus
     restart: unless-stopped
@@ -67,7 +69,7 @@ services:
       - /sys:/sys:ro
       - /var/lib/docker/:/var/lib/docker:ro
     ports:
-      - "8081:8080"
+      - "127.0.0.1:8081:8080"
     restart: unless-stopped
 
   blackbox:
@@ -78,7 +80,7 @@ services:
     volumes:
       - ./blackbox:/etc/blackbox:ro
     ports:
-      - "9115:9115"
+      - "127.0.0.1:9115:9115"
     restart: unless-stopped
 
 volumes:

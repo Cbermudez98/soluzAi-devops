@@ -3,6 +3,8 @@
 //   k6 run k6/load-test.js                          # corrida completa (~8,5 min)
 //   k6 run -e SMOKE=1 k6/load-test.js               # humo (30 s)
 //   k6 run -e BASE_URL=http://host:8080 -e RUN_NAME=caos k6/load-test.js
+//   (los resúmenes van a RESULTS_DIR, por defecto k6/results relativo al directorio actual;
+//   textSummary se descarga de jslib.k6.io, así que la primera corrida necesita red)
 //
 // Los checks validan el contenido de la respuesta (errores implícitos: un 200 con contenido
 // incorrecto), no solo el código de estado. Los 4xx provocados a propósito llevan la etiqueta
@@ -13,6 +15,7 @@ import { textSummary } from 'https://jslib.k6.io/k6-summary/0.1.0/index.js';
 
 const BASE_URL = (__ENV.BASE_URL || 'http://localhost:8080').replace(/\/$/, '');
 const API = `${BASE_URL}/api/v1`;
+const RESULTS_DIR = (__ENV.RESULTS_DIR || 'k6/results').replace(/\/$/, '');
 const RUN_NAME = __ENV.RUN_NAME || (__ENV.SMOKE ? 'smoke' : 'carga');
 const SPIKE_VUS = Number(__ENV.SPIKE_VUS || 150);
 const STORES = ['tienda-demo', 'tienda-moda'];
@@ -84,7 +87,7 @@ function listStores() {
   check(res, {
     'tiendas: 200': (r) => r.status === 200,
     'tiendas: incluye tienda-demo': () =>
-      Array.isArray(body) && body.some((s) => s.id === 'tienda-demo'),
+      Array.isArray(body) && body.some((s) => s?.id === 'tienda-demo'),
   });
 }
 
@@ -95,7 +98,7 @@ function getOrder(order) {
   const body = json(res);
   check(res, {
     'pedido: 200': (r) => r.status === 200,
-    'pedido: código correcto': () => body !== null && body.code === order.code,
+    'pedido: código correcto': () => body?.code === order.code,
   });
 }
 
@@ -114,8 +117,8 @@ function conversation(order) {
   const body = json(first);
   check(first, {
     'chat pedido: 200': (r) => r.status === 200,
-    'chat pedido: intención order_status': () => body !== null && body.intent === 'order_status',
-    'chat pedido: menciona el código': () => body !== null && body.reply.includes(order.code),
+    'chat pedido: intención order_status': () => body?.intent === 'order_status',
+    'chat pedido: menciona el código': () => body?.reply?.includes(order.code) === true,
   });
   if (body === null || Math.random() > 0.4) {
     return;
@@ -132,9 +135,9 @@ function conversation(order) {
   const faq = json(followUp);
   check(followUp, {
     'chat FAQ: 200': (r) => r.status === 200,
-    'chat FAQ: responde tiempos de envío': () => faq !== null && faq.reply.includes('días'),
+    'chat FAQ: responde tiempos de envío': () => faq?.reply?.includes('días') === true,
     'chat FAQ: misma conversación': () =>
-      faq !== null && faq.conversation_id === body.conversation_id,
+      faq?.conversation_id === body.conversation_id,
   });
 
   const history = http.get(`${API}/conversations/${body.conversation_id}`, {
@@ -143,7 +146,7 @@ function conversation(order) {
   const conv = json(history);
   check(history, {
     'historial: 200': (r) => r.status === 200,
-    'historial: 4 mensajes': () => conv !== null && conv.messages.length === 4,
+    'historial: 4 mensajes': () => conv?.messages?.length === 4,
   });
 }
 
@@ -156,7 +159,7 @@ function escalation() {
   check(res, {
     'chat escalamiento: 200': (r) => r.status === 200,
     'chat escalamiento: escalado': () =>
-      body !== null && body.escalated === true && body.intent === 'escalation',
+      body?.escalated === true && body?.intent === 'escalation',
   });
 }
 
@@ -213,8 +216,8 @@ export function handleSummary(data) {
   const stamp = new Date().toISOString().replace(/[:.]/g, '-');
   return {
     stdout: textSummary(data, { indent: ' ', enableColors: true }),
-    [`k6/results/summary-${RUN_NAME}-${stamp}.json`]: JSON.stringify(data, null, 2),
-    [`k6/results/summary-${RUN_NAME}-${stamp}.txt`]: textSummary(data, {
+    [`${RESULTS_DIR}/summary-${RUN_NAME}-${stamp}.json`]: JSON.stringify(data, null, 2),
+    [`${RESULTS_DIR}/summary-${RUN_NAME}-${stamp}.txt`]: textSummary(data, {
       indent: ' ',
       enableColors: false,
     }),
