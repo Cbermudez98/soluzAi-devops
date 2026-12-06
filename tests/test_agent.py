@@ -25,3 +25,11 @@ def test_order_status():
 
 def test_faq_with_accent():
     assert agent.reply("info de envío", find).intent == Intent.FAQ
+
+
+def test_canned_replies_are_exact():
+    assert agent.reply("quiero un asesor", find).text == (
+        "Te comunico con una persona de nuestro equipo."
+    )
+    assert agent.reply("Hola", find).text == "¡Hola! ¿En qué te puedo ayudar hoy?"
+    assert agent.reply("xyz", find).text == ("No entendí tu pregunta. ¿Puedes darme más detalles?")

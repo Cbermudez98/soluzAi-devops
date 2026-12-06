@@ -68,3 +68,53 @@ def test_chat_missing_conversation(client):
 
 def test_chat_validation_error(client):
     assert send(client, "").status_code == 422
+
+
+def test_conversation_filters_combine_store_and_escalation(client):
+    demo_escalated = send(client, "quiero hablar con un asesor").json()["conversation_id"]
+    demo_open = send(client, "Hola").json()["conversation_id"]
+    moda_escalated = send(client, "quiero un asesor", store_id="tienda-moda").json()
+
+    def ids(**params):
+        return {c["id"] for c in client.get("/api/v1/conversations", params=params).json()}
+
+    assert ids(store_id="tienda-demo", escalated=True) == {demo_escalated}
+    assert ids(store_id="tienda-demo") == {demo_escalated, demo_open}
+    assert ids(escalated=False) == {demo_open}
+    assert ids(store_id="tienda-moda") == {moda_escalated["conversation_id"]}
+
+
+def test_history_keeps_each_agent_intent_and_utc_timestamps(client):
+    conversation_id = send(client, "Hola").json()["conversation_id"]
+    send(client, "quiero hablar con un asesor", conversation_id=conversation_id)
+
+    history = client.get(f"/api/v1/conversations/{conversation_id}").json()
+    roles_and_intents = [(m["role"], m["intent"]) for m in history["messages"]]
+    assert roles_and_intents == [
+        ("user", None),
+        ("agent", "greeting"),
+        ("user", None),
+        ("agent", "escalation"),
+    ]
+    assert history["created_at"].endswith(("Z", "+00:00"))
+
+
+def test_chat_reports_agent_latency_in_milliseconds(seeded_db, monkeypatch):
+    from app.controllers.chat_controller import ChatController
+    from app.schemas.chat import ChatRequest
+
+    clock = iter([10.0, 10.0123456])
+    monkeypatch.setattr("app.controllers.chat_controller.time.perf_counter", lambda: next(clock))
+
+    response = ChatController().chat(ChatRequest(store_id="tienda-demo", message="Hola"))
+
+    assert response.latency_ms == 12.346
+
+
+def test_domain_errors_explain_what_failed(client):
+    conversation_id = send(client, "Hola").json()["conversation_id"]
+    other_store = send(client, "Hola", store_id="tienda-moda", conversation_id=conversation_id)
+    assert other_store.json()["detail"] == "La conversación no pertenece a esta tienda"
+
+    missing = send(client, "Hola", conversation_id="no-existe")
+    assert missing.json()["detail"] == "Conversación 'no-existe' no encontrada"

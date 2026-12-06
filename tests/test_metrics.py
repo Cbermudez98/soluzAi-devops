@@ -5,7 +5,7 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 from prometheus_client import REGISTRY
 
-from app.core.metrics import PrometheusMiddleware
+from app.core.metrics import PrometheusMiddleware, is_error
 
 ORDER_ROUTE = "/api/v1/orders/{order_id}"
 
@@ -103,3 +103,35 @@ def test_redirected_unknown_paths_do_not_create_series(client):
     response = client.get("/api/v1/orders/abc123/", follow_redirects=False)
     assert response.status_code == 307
     assert "abc123" not in client.get("/metrics").text
+
+
+@pytest.mark.parametrize(("status", "error"), [("399", False), ("400", True), ("500", True)])
+def test_is_error_boundary(status, error):
+    assert is_error(status) is error
+
+
+def test_latency_is_observed_per_route_method_and_status_in_seconds(client):
+    labels = {"handler": "/api/v1/stores", "method": "GET", "status": "200"}
+    count_before = REGISTRY.get_sample_value("http_request_duration_seconds_count", labels) or 0
+    sum_before = REGISTRY.get_sample_value("http_request_duration_seconds_sum", labels) or 0
+
+    client.get("/api/v1/stores")
+
+    assert REGISTRY.get_sample_value("http_request_duration_seconds_count", labels) == (
+        count_before + 1
+    )
+    observed = REGISTRY.get_sample_value("http_request_duration_seconds_sum", labels) - sum_before
+    assert 0 <= observed < 1
+
+
+def test_in_flight_gauge_counts_the_request_by_method():
+    app = FastAPI()
+    app.add_middleware(PrometheusMiddleware)
+
+    @app.post("/inside")
+    def inside():
+        return REGISTRY.get_sample_value("http_requests_in_progress", {"method": "POST"})
+
+    with TestClient(app) as client:
+        assert client.post("/inside").json() == 1
+    assert REGISTRY.get_sample_value("http_requests_in_progress", {"method": "POST"}) == 0

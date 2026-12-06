@@ -8,7 +8,7 @@ import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-from app.core.access_log import ACCESS_LOGGER, JsonFormatter
+from app.core.access_log import ACCESS_LOGGER, JsonFormatter, _build_logger, log_request
 from app.core.metrics import PrometheusMiddleware
 
 
@@ -102,3 +102,35 @@ def test_formatter_keeps_exception_text():
     line = json.loads(JsonFormatter().format(record))
     assert line["msg"] == "falló"
     assert "ValueError: detalle" in line["exc"]
+
+
+@pytest.mark.parametrize(
+    ("status", "level"),
+    [("399", "info"), ("400", "warning"), ("499", "warning"), ("500", "error")],
+)
+def test_level_boundaries(access_log, status, level):
+    log_request("/x", "GET", status, 0.0)
+    assert fields(access_log[-1])["level"] == level
+
+
+def test_duration_is_reported_in_milliseconds_with_two_decimals(access_log):
+    log_request("/x", "GET", "200", 0.0123456)
+    assert fields(access_log[-1])["duration_ms"] == 12.35
+
+
+def test_timestamp_is_utc_and_text_is_not_escaped():
+    record = logging.LogRecord("x", logging.INFO, __file__, 1, "conversación", None, None)
+    line = JsonFormatter().format(record)
+    assert "conversación" in line
+    assert json.loads(line)["ts"].endswith("+00:00")
+
+
+def test_access_logger_writes_json_to_stdout_only():
+    logger = _build_logger()
+    handler = logger.handlers[-1]
+    assert logger.name == ACCESS_LOGGER
+    assert handler.stream is sys.stdout
+    assert isinstance(handler.formatter, JsonFormatter)
+    assert logger.level == logging.INFO
+    assert logger.propagate is False
+    logger.removeHandler(handler)

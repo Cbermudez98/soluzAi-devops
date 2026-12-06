@@ -24,3 +24,9 @@ def test_get_missing_store(client):
     response = client.get("/api/v1/stores/no-existe")
     assert response.status_code == 404
     assert "no encontrada" in response.json()["detail"]
+
+
+def test_duplicate_domain_error_names_the_domain(client):
+    payload = {"name": "Otra", "domain": "demo.soporteia.co"}
+    response = client.post("/api/v1/stores", json=payload)
+    assert response.json()["detail"] == "Ya existe una tienda con el dominio 'demo.soporteia.co'"
