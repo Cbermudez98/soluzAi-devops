@@ -1,0 +1,30 @@
+# k6 dentro del clúster contra el Service (un port-forward se corta cuando muere el pod).
+#   kubectl -n soporteia create configmap k6-script --from-file=k6/load-test.js
+#   kubectl -n soporteia apply -f monitoring/k8s/kind/k6-job.yaml
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: k6-load
+  namespace: soporteia
+spec:
+  backoffLimit: 0
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: k6
+          image: grafana/k6:2.4.0
+          args: ["run", "/scripts/load-test.js"]
+          env:
+            - {name: BASE_URL, value: "http://soporteia-api.soporteia.svc"}
+            - {name: PROFILE, value: steady}
+            - {name: STEADY_VUS, value: "10"}
+            - {name: STEADY_DURATION, value: "5m"}
+            - {name: RUN_NAME, value: kind}
+            - {name: RESULTS_DIR, value: /tmp}
+          volumeMounts:
+            - {name: script, mountPath: /scripts}
+      volumes:
+        - name: script
+          configMap:
+            name: k6-script
