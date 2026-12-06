@@ -67,6 +67,9 @@ monitoring/
 | `http_request_duration_seconds` | histogram (buckets 0,01 · 0,03 · 0,1 · 0,3 · **0,5** · 1 · 3 · 10 s) | `handler`, `method`, `status` | latencia; el bucket `le="0.5"` da el % de solicitudes lentas |
 | `http_requests_in_progress` | gauge | `method` | saturación |
 | `process_*` | (por defecto) | — | apoyo |
+| `soporteia_build_info` | gauge (siempre 1) | `version` | versión desplegada por pod (despliegue y rollback) |
+| `soporteia_agent_intents_total` | counter | `intent`, `version` | calidad del agente: distribución de intenciones |
+| `soporteia_agent_escalations_total` | counter | `version` | calidad del agente: respuestas que escalaron a una persona |
 
 - `handler` es la **plantilla** de la ruta (`/api/v1/orders/{order_id}`), nunca el ID real, para acotar la cardinalidad.
   - Las rutas inexistentes se agrupan como `unmatched`.
@@ -109,10 +112,14 @@ monitoring/
 | Infraestructura | Reinicios | `increase(kube_pod_container_status_restarts_total[1h])` | solo Kubernetes |
 | Logs | Líneas por nivel | LogQL `sum by (level)(count_over_time({job="soporteia-api"}[$__auto]))` | causa (apoyo) |
 | Logs | Últimos errores y advertencias | LogQL `{job="soporteia-api", level=~"warning\|error"} \| json` | causa (apoyo) |
+| Calidad del agente | Versión desplegada | `sum by (version)(soporteia_build_info)` | qué versión atiende (pods por versión) |
+| Calidad del agente | Distribución de intenciones (%) | `sum by (version, intent)(rate(soporteia_agent_intents_total[...])) / ignoring(intent) group_left sum by (version)(rate(...))` | calidad · un cambio tras un despliegue es una regresión aunque todo sea 200 |
+| Calidad del agente | `unknown` (%) por versión | `rate(...{intent="unknown"}) / rate(...)` por versión | calidad · mensajes que el agente no entendió |
+| Calidad del agente | Escalamientos (%) por versión | `rate(soporteia_agent_escalations_total) / rate(soporteia_agent_intents_total)` | calidad · escalamientos perdidos |
 
 Las consultas de contenedor tienen la forma `(…{name="soporteia-api"}) or (… by (pod){namespace="soporteia",container="api"})`. La primera mitad responde en Compose (cAdvisor) y la segunda en Kubernetes (kubelet), así que el mismo JSON sirve en los dos entornos. En Kubernetes el límite viene de kube-state-metrics, porque kube-prometheus-stack descarta `container_spec_*` del kubelet (se descubrió al validar en kind). **En Compose, los paneles de pods muestran "solo en Kubernetes"**, porque esas series vienen de kube-state-metrics.
 
-**Errores implícitos** (un 200 con contenido incorrecto): Prometheus no puede verlos. Los cubren los `checks` de k6, que validan el cuerpo de cada respuesta.
+**Errores implícitos** (un 200 con contenido incorrecto): las señales doradas no pueden verlos. Los cubren los `checks` de k6, que validan el cuerpo de cada respuesta, y la fila **Calidad del agente**, que compara por versión la distribución de intenciones, el % de `unknown` y el % de escalamiento. Esa fila no tiene alertas: sin la respuesta correcta (*ground truth*) en producción, solo muestra cambios de distribución que una persona debe interpretar. La anotación *Despliegue / rollback* (solo en Kubernetes) marca en todos los paneles cuándo cambió el Deployment.
 
 ## Alertas
 

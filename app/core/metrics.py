@@ -13,6 +13,7 @@ from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from app.core.access_log import log_request
 from app.core.config import settings
+from app.models.entities import Intent
 
 UNMATCHED = "unmatched"
 # Convención de nginx: el cliente cerró la conexión antes de recibir respuesta.
@@ -34,6 +35,37 @@ IN_PROGRESS = Gauge(
     "Solicitudes HTTP en curso (la ruta aún no se conoce antes de enrutar).",
     ["method"],
 )
+
+# Calidad del agente: las señales doradas no ven un 200 con la intención equivocada. Estas
+# series permiten comparar la distribución de intenciones y el % de escalamiento por versión.
+BUILD_INFO = Gauge(
+    "soporteia_build_info",
+    "Versión desplegada del servicio (siempre 1; la versión va en la etiqueta).",
+    ["version"],
+)
+AGENT_INTENTS = Counter(
+    "soporteia_agent_intents_total",
+    "Respuestas del agente por intención detectada.",
+    ["intent", "version"],
+)
+AGENT_ESCALATIONS = Counter(
+    "soporteia_agent_escalations_total",
+    "Respuestas en las que el agente decidió escalar a una persona.",
+    ["version"],
+)
+
+BUILD_INFO.labels(settings.app_version).set(1)
+# Series en 0 desde el arranque: rate() necesita una muestra previa para ver el primer aumento.
+for _intent in Intent:
+    AGENT_INTENTS.labels(_intent.value, settings.app_version)
+AGENT_ESCALATIONS.labels(settings.app_version)
+
+
+def record_agent_reply(intent: Intent, escalate: bool) -> None:
+    """Cuenta la intención de una respuesta del agente y si escaló a una persona."""
+    AGENT_INTENTS.labels(intent.value, settings.app_version).inc()
+    if escalate:
+        AGENT_ESCALATIONS.labels(settings.app_version).inc()
 
 
 def is_error(status: str) -> bool:

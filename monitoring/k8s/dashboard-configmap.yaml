@@ -78,6 +78,19 @@ data:
             "step": "15s",
             "titleFormat": "API caída",
             "textFormat": "Prometheus no puede raspar la API"
+          },
+          {
+            "name": "Despliegue o rollback (solo Kubernetes)",
+            "datasource": {
+              "type": "prometheus",
+              "uid": "${datasource}"
+            },
+            "enable": true,
+            "iconColor": "purple",
+            "expr": "changes(kube_deployment_status_observed_generation{namespace=\"soporteia\",deployment=\"soporteia-api\"}[1m]) > 0",
+            "step": "15s",
+            "titleFormat": "Despliegue / rollback",
+            "textFormat": "Cambió la generación del Deployment soporteia-api"
           }
         ]
       },
@@ -2130,6 +2143,229 @@ data:
             "sortOrder": "Descending",
             "enableLogDetails": true,
             "dedupStrategy": "none"
+          }
+        },
+        {
+          "id": 36,
+          "type": "row",
+          "title": "Calidad del agente (lo que las señales doradas no ven)",
+          "collapsed": false,
+          "gridPos": {
+            "h": 1,
+            "w": 24,
+            "x": 0,
+            "y": 69
+          },
+          "panels": []
+        },
+        {
+          "id": 37,
+          "type": "timeseries",
+          "title": "Versión desplegada (pods por versión)",
+          "description": "soporteia_build_info: cuántos pods raspados reporta cada versión. Muestra el despliegue y el rollback.",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 6,
+            "x": 0,
+            "y": 70
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${datasource}"
+              },
+              "refId": "A",
+              "expr": "sum by (version) (soporteia_build_info{job=\"soporteia-api\"})",
+              "legendFormat": "v{{version}}"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "short",
+              "custom": {
+                "lineWidth": 2,
+                "fillOpacity": 30,
+                "stacking": {
+                  "mode": "normal",
+                  "group": "A"
+                }
+              }
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom"
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          }
+        },
+        {
+          "id": 38,
+          "type": "timeseries",
+          "title": "Distribución de intenciones por versión (%)",
+          "description": "Participación de cada intención en las respuestas del agente, por versión. Un cambio brusco tras un despliegue es una regresión de calidad aunque todo responda 200.",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 6,
+            "x": 6,
+            "y": 70
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${datasource}"
+              },
+              "refId": "A",
+              "expr": "sum by (version, intent) (rate(soporteia_agent_intents_total{job=\"soporteia-api\"}[$__rate_interval])) / ignoring (intent) group_left sum by (version) (rate(soporteia_agent_intents_total{job=\"soporteia-api\"}[$__rate_interval]))",
+              "legendFormat": "v{{version}} · {{intent}}"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "percentunit",
+              "custom": {
+                "lineWidth": 2,
+                "fillOpacity": 10,
+                "stacking": {
+                  "mode": "none",
+                  "group": "A"
+                }
+              },
+              "min": 0,
+              "max": 1
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom"
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          }
+        },
+        {
+          "id": 39,
+          "type": "timeseries",
+          "title": "Respuestas `unknown` (%) por versión",
+          "description": "Mensajes que el agente no entendió. En v1.0.x con la carga de k6 es ~0 %.",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 6,
+            "x": 12,
+            "y": 70
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${datasource}"
+              },
+              "refId": "A",
+              "expr": "sum by (version) (rate(soporteia_agent_intents_total{job=\"soporteia-api\",intent=\"unknown\"}[$__rate_interval])) / sum by (version) (rate(soporteia_agent_intents_total{job=\"soporteia-api\"}[$__rate_interval]))",
+              "legendFormat": "v{{version}}"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "percentunit",
+              "custom": {
+                "lineWidth": 2,
+                "fillOpacity": 10,
+                "stacking": {
+                  "mode": "none",
+                  "group": "A"
+                }
+              },
+              "min": 0,
+              "max": 1
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom"
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          }
+        },
+        {
+          "id": 40,
+          "type": "timeseries",
+          "title": "Escalamientos a una persona (%) por versión",
+          "description": "Respuestas en las que el agente escaló a una persona sobre el total. Una caída sin cambio en el tráfico significa escalamientos perdidos.",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 6,
+            "x": 18,
+            "y": 70
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${datasource}"
+              },
+              "refId": "A",
+              "expr": "sum by (version) (rate(soporteia_agent_escalations_total{job=\"soporteia-api\"}[$__rate_interval])) / sum by (version) (rate(soporteia_agent_intents_total{job=\"soporteia-api\"}[$__rate_interval]))",
+              "legendFormat": "v{{version}}"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "percentunit",
+              "custom": {
+                "lineWidth": 2,
+                "fillOpacity": 10,
+                "stacking": {
+                  "mode": "none",
+                  "group": "A"
+                }
+              },
+              "min": 0,
+              "max": 1
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom"
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
           }
         }
       ]
