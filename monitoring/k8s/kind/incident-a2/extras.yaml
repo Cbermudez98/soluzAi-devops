@@ -1,0 +1,178 @@
+# Lo que en Compose ya existe y en kind faltaba para el incidente de la Actividad 2:
+# Mailpit (buzón SMTP local), blackbox exporter (sonda externa a /health), Loki y Alloy (logs).
+# Las configuraciones son las mismas de monitoring/ (blackbox.yml y loki.yml); Alloy cambia
+# el descubrimiento de Docker por el de Kubernetes.
+#
+#   kubectl create configmap blackbox-config -n monitoring --from-file=monitoring/blackbox/blackbox.yml
+#   kubectl create configmap loki-config -n monitoring --from-file=monitoring/loki/loki.yml
+#   kubectl apply -f monitoring/k8s/kind/incident-a2/extras.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: mailpit, namespace: monitoring, labels: {app: mailpit}}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: mailpit}}
+  template:
+    metadata: {labels: {app: mailpit}}
+    spec:
+      containers:
+        - name: mailpit
+          image: axllent/mailpit:v1.27
+          ports:
+            - {name: smtp, containerPort: 1025}
+            - {name: http, containerPort: 8025}
+          resources: {requests: {cpu: 10m, memory: 32Mi}, limits: {memory: 128Mi}}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: mailpit, namespace: monitoring}
+spec:
+  selector: {app: mailpit}
+  ports:
+    - {name: smtp, port: 1025, targetPort: smtp}
+    - {name: http, port: 8025, targetPort: http}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: blackbox, namespace: monitoring, labels: {app: blackbox}}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: blackbox}}
+  template:
+    metadata: {labels: {app: blackbox}}
+    spec:
+      containers:
+        - name: blackbox
+          image: prom/blackbox-exporter:v0.27.0
+          args: [--config.file=/etc/blackbox/blackbox.yml]
+          ports: [{name: http, containerPort: 9115}]
+          volumeMounts: [{name: config, mountPath: /etc/blackbox}]
+          resources: {requests: {cpu: 10m, memory: 32Mi}, limits: {memory: 64Mi}}
+      volumes: [{name: config, configMap: {name: blackbox-config}}]
+---
+apiVersion: v1
+kind: Service
+metadata: {name: blackbox, namespace: monitoring}
+spec:
+  selector: {app: blackbox}
+  ports: [{name: http, port: 9115, targetPort: http}]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: loki, namespace: monitoring, labels: {app: loki}}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: loki}}
+  template:
+    metadata: {labels: {app: loki}}
+    spec:
+      securityContext: {fsGroup: 10001}
+      containers:
+        - name: loki
+          image: grafana/loki:3.5.3
+          args: [-config.file=/etc/loki/loki.yml]
+          ports: [{name: http, containerPort: 3100}]
+          volumeMounts:
+            - {name: config, mountPath: /etc/loki}
+            - {name: data, mountPath: /loki}
+          resources: {requests: {cpu: 50m, memory: 128Mi}, limits: {memory: 512Mi}}
+      volumes:
+        - {name: config, configMap: {name: loki-config}}
+        - {name: data, emptyDir: {}}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: loki, namespace: monitoring}
+spec:
+  selector: {app: loki}
+  ports: [{name: http, port: 3100, targetPort: http}]
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata: {name: alloy, namespace: monitoring}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata: {name: alloy-logs}
+rules:
+  - apiGroups: [""]
+    resources: [pods, pods/log, namespaces]
+    verbs: [get, list, watch]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata: {name: alloy-logs}
+roleRef: {apiGroup: rbac.authorization.k8s.io, kind: ClusterRole, name: alloy-logs}
+subjects: [{kind: ServiceAccount, name: alloy, namespace: monitoring}]
+---
+apiVersion: v1
+kind: ConfigMap
+metadata: {name: alloy-config, namespace: monitoring}
+data:
+  config.alloy: |
+    // Lee los logs de los pods de la API por la API de Kubernetes (sin hostPath) y los envía
+    // a Loki con las mismas etiquetas que en Compose: job y level (más pod y namespace).
+    discovery.kubernetes "pods" {
+      role = "pod"
+      namespaces { names = ["soporteia"] }
+      selectors {
+        role  = "pod"
+        label = "app=soporteia-api"
+      }
+    }
+
+    discovery.relabel "api" {
+      targets = discovery.kubernetes.pods.targets
+      rule {
+        source_labels = ["__meta_kubernetes_namespace"]
+        target_label  = "namespace"
+      }
+      rule {
+        source_labels = ["__meta_kubernetes_pod_name"]
+        target_label  = "pod"
+      }
+      rule {
+        source_labels = ["__meta_kubernetes_pod_container_name"]
+        target_label  = "container"
+      }
+    }
+
+    loki.source.kubernetes "api" {
+      targets    = discovery.relabel.api.output
+      forward_to = [loki.process.json.receiver]
+    }
+
+    loki.process "json" {
+      stage.static_labels {
+        values = {job = "soporteia-api"}
+      }
+      stage.json {
+        expressions = {level = "level"}
+      }
+      stage.labels {
+        values = {level = ""}
+      }
+      forward_to = [loki.write.local.receiver]
+    }
+
+    loki.write "local" {
+      endpoint { url = "http://loki.monitoring.svc:3100/loki/api/v1/push" }
+    }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: alloy, namespace: monitoring, labels: {app: alloy}}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: alloy}}
+  template:
+    metadata: {labels: {app: alloy}}
+    spec:
+      serviceAccountName: alloy
+      containers:
+        - name: alloy
+          image: grafana/alloy:v1.10.0
+          args: [run, /etc/alloy/config.alloy, --storage.path=/tmp/alloy, --server.http.listen-addr=0.0.0.0:12345]
+          volumeMounts: [{name: config, mountPath: /etc/alloy}]
+          resources: {requests: {cpu: 20m, memory: 64Mi}, limits: {memory: 256Mi}}
+      volumes: [{name: config, configMap: {name: alloy-config}}]

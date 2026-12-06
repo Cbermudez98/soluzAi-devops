@@ -1,0 +1,69 @@
+# Capa extra sobre kube-prometheus-stack-values.yaml para el incidente simulado de la Actividad 2:
+# alertas por correo (Alertmanager -> Mailpit), sonda externa (blackbox), logs (Loki) y
+# remote write para que k6 deje sus métricas (checks de contenido incluidos) en Prometheus.
+#
+#   helm upgrade kube-prometheus-stack prometheus-community/kube-prometheus-stack -n monitoring \
+#     -f monitoring/k8s/kind/kube-prometheus-stack-values.yaml \
+#     -f monitoring/k8s/kind/incident-a2/values-incident.yaml
+alertmanager:
+  enabled: true
+  config:
+    global:
+      smtp_smarthost: mailpit.monitoring.svc:1025
+      smtp_from: alertmanager@soporteia.local
+      smtp_require_tls: false
+    route:
+      receiver: "null"
+      group_by: [alertname]
+      group_wait: 10s
+      group_interval: 1m
+      repeat_interval: 1h
+      routes:
+        # Igual que en Compose: las alertas del SLO van al correo de SRE (critical sin espera).
+        - matchers: ['alertname=~"SoporteIA.*"', 'severity="critical"']
+          receiver: sre-email
+          group_wait: 5s
+        - matchers: ['alertname=~"SoporteIA.*"']
+          receiver: sre-email
+        # Alertas de Kubernetes sobre el namespace de la API (CrashLooping, réplicas, etc.).
+        - matchers: ['namespace="soporteia"', 'severity=~"critical|warning"']
+          receiver: sre-email
+    receivers:
+      - name: "null"
+      - name: sre-email
+        email_configs:
+          - to: sre@soporteia.local
+            send_resolved: true
+            headers:
+              Subject: '[{{ .Status | toUpper }}] {{ .CommonLabels.alertname }} ({{ .CommonLabels.severity }})'
+    inhibit_rules:
+      - source_matchers: [alertname="SoporteIAInstanceDown"]
+        target_matchers: [severity="warning"]
+
+prometheus:
+  prometheusSpec:
+    # k6 escribe sus métricas con --out experimental-prometheus-rw.
+    enableRemoteWriteReceiver: true
+    additionalScrapeConfigs:
+      - job_name: blackbox
+        metrics_path: /probe
+        scrape_interval: 15s
+        params:
+          module: [http_2xx]
+        static_configs:
+          - targets: [http://soporteia-api.soporteia.svc/health]
+        relabel_configs:
+          - source_labels: [__address__]
+            target_label: __param_target
+          - source_labels: [__param_target]
+            target_label: instance
+          - target_label: __address__
+            replacement: blackbox.monitoring.svc:9115
+
+grafana:
+  additionalDataSources:
+    - name: Loki
+      uid: loki
+      type: loki
+      access: proxy
+      url: http://loki.monitoring.svc:3100

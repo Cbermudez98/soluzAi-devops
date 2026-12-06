@@ -1,0 +1,8 @@
+deployment.apps/soporteia-api 
+REVISION  CHANGE-CAUSE
+1         <none>
+2         <none>
+4         v1.0.1 (a8ad7fc) por digest sha256:64ed05f5b774a241f66d6ee2815699b6e6387521c0df01c0e3de991d7b0d806b
+5         <none>
+6         v1.0.1 (commit a8ad7fc) @sha256:64ed05f5b774a241f66d6ee2815699b6e6387521c0df01c0e3de991d7b0d806b
+

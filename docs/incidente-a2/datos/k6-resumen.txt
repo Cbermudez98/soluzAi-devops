@@ -1,0 +1,66 @@
+
+         /\      Grafana   /‾‾/  
+    /\  /  \     |\  __   /  /   
+   /  \/    \    | |/ /  /   ‾‾\ 
+  /          \   |   (  |  (‾)  |
+ / __________ \  |_|\_\  \_____/ 
+
+     execution: local
+        script: /scripts/incident-a2.js
+        output: Prometheus remote write (http://kube-prometheus-stack-prometheus.monitoring.svc:9090/api/v1/write)
+
+     scenarios: (100.00%) 1 scenario, 150 max VUs, 32m40s max duration (incl. graceful stop):
+              * incidente: Up to 150 looping VUs for 32m30s over 7 stages (gracefulRampDown: 10s, gracefulStop: 30s)
+
+     █ soporte
+
+       ✗ chat pedido: 200
+        ↳  98% — ✓ 48378 / ✗ 530
+       ✗ chat pedido: intención order_status
+        ↳  96% — ✓ 47178 / ✗ 1730
+       ✗ chat pedido: menciona el código
+        ↳  96% — ✓ 47178 / ✗ 1730
+       ✗ pedido: 200
+        ↳  92% — ✓ 26002 / ✗ 2228
+       ✗ pedido: código correcto
+        ↳  92% — ✓ 26002 / ✗ 2228
+       ✗ chat FAQ: 200
+        ↳  99% — ✓ 19192 / ✗ 105
+       ✗ chat FAQ: responde tiempos de envío
+        ↳  99% — ✓ 19192 / ✗ 105
+       ✗ historial: 200
+        ↳  99% — ✓ 19114 / ✗ 183
+       ✗ historial: 4 mensajes
+        ↳  99% — ✓ 19114 / ✗ 183
+       ✗ tiendas: 200
+        ↳  98% — ✓ 20869 / ✗ 214
+       ✗ conversaciones: 200
+        ↳  99% — ✓ 13835 / ✗ 124
+       ✗ chat escalamiento: 200
+        ↳  99% — ✓ 16791 / ✗ 164
+       ✗ chat escalamiento: escalado
+        ↳  95% — ✓ 16134 / ✗ 821
+       ✗ health: ok
+        ↳  99% — ✓ 11176 / ✗ 94
+
+   ✗ checks.........................: 97.10% ✓ 350155    ✗ 10439 
+     data_received..................: 21 GB  11 MB/s
+     data_sent......................: 31 MB  16 kB/s
+   ✗ escalation_missed..............: 3.91%  ✓ 657       ✗ 16134 
+     failed_requests................: 1601   0.820869/s
+     group_duration.................: avg=540.8ms  med=78.31ms  p(90)=1.21s    p(95)=2.29s    p(99)=10s     max=23.34s  
+     http_req_blocked...............: avg=30.56ms  med=1.79µs   p(90)=5.41µs   p(95)=10.37µs  p(99)=38.24µs max=9.64s   
+     http_req_connecting............: avg=27.9ms   med=0s       p(90)=0s       p(95)=0s       p(99)=0s      max=7.2s    
+     http_req_duration..............: avg=353.69ms med=59.02ms  p(90)=910.28ms p(95)=1.54s    p(99)=3.11s   max=10s     
+     ✗ { expected_response:true }...: avg=334.89ms med=60.48ms  p(90)=884.17ms p(95)=1.38s    p(99)=3.04s   max=9.97s   
+   ✗ http_req_failed................: 2.08%  ✓ 3844      ✗ 180563
+     http_req_receiving.............: avg=94.74µs  med=16.2µs   p(90)=102.12µs p(95)=282.63µs p(99)=1.08ms  max=228.42ms
+     http_req_sending...............: avg=9.27µs   med=5.7µs    p(90)=15.58µs  p(95)=26.91µs  p(99)=55.37µs max=62.8ms  
+     http_req_tls_handshaking.......: avg=0s       med=0s       p(90)=0s       p(95)=0s       p(99)=0s      max=0s      
+     http_req_waiting...............: avg=353.59ms med=58.84ms  p(90)=910.21ms p(95)=1.54s    p(99)=3.11s   max=10s     
+     http_reqs......................: 184407 94.549657/s
+   ✗ intent_correct.................: 97.79% ✓ 82504     ✗ 1857  
+     iteration_duration.............: avg=1.23s    med=864.55ms p(90)=1.96s    p(95)=3.05s    p(99)=10.45s  max=28.96s  
+     iterations.....................: 140405 71.988832/s
+     vus............................: 1      min=1       max=150 
+     vus_max........................: 150    min=150     max=150 

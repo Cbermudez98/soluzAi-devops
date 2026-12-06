@@ -1,0 +1,122 @@
+2026-12-06 14:01:01 | INICIO del experimento. Versión en producción: localhost:5001/soporteia-api:1.0.1@sha256:64ed05f5b774a241f66d6ee2815699b6e6387521c0df01c0e3de991d7b0d806b
+2026-12-06 14:01:01 | FASE 0 · k6 arranca (20 VU, carga normal). Pico programado en +8:00, despliegue en +5:30
+2026-12-06 14:01:02 | PODS (nombre:listo:reinicios:imagen) soporteia-api-6fc7f9fbfc-h2vlh:true:0:docker.io/library/soporteia-api:1.0.1 
+2026-12-06 14:05:01 | FASE 0 · línea base estable (captura del dashboard)
+2026-12-06 14:05:02 |   p95 1m==0.00962460961898813 s · p99 1m==0.014779999999999982 s · RPS==36.04364347458946 · in-flight==0 · CPU % límite==14.364083565570018 · sonda=probe_success,http://soporteia-api.soporteia.svc/health,blackbox=1 · versiones=1.0.1=1
+2026-12-06 14:06:31 | FASE 1 · conversaciones en memoria antes del despliegue: 4545 (se pierden al reemplazar el pod)
+2026-12-06 14:06:31 | FASE 1 · T0 DESPLIEGUE v1.1.0 (rolling update) imagen localhost:5001/soporteia-api:1.1.0@sha256:6f3230542a6a72eb10aa6b6fa4fa2e3040e5a2caacb0203b44be06438da8b2e7
+2026-12-06 14:06:34 | PODS (nombre:listo:reinicios:imagen) soporteia-api-66ddf99bc6-qb8cc:false:0:docker.io/library/soporteia-api:1.1.0 soporteia-api-6fc7f9fbfc-h2vlh:true:0:docker.io/library/soporteia-api:1.0.1 
+2026-12-06 14:06:37 | FASE 1 · rollout de v1.1.0 terminado (pod nuevo listo, el viejo eliminado)
+2026-12-06 14:06:37 |   p95 1m==0.009885608856088563 s · p99 1m==0.026359999999999984 s · RPS==37.59916446301193 · in-flight==0 · CPU % límite==19.675518557058613 · sonda=probe_success,http://soporteia-api.soporteia.svc/health,blackbox=1 · versiones=1.0.1=1
+2026-12-06 14:06:39 | PODS (nombre:listo:reinicios:imagen) soporteia-api-66ddf99bc6-qb8cc:true:0:docker.io/library/soporteia-api:1.1.0 
+2026-12-06 14:09:01 | FASE 2 · k6 empieza a subir al pico (20 -> 150 VU en 30 s)
+2026-12-06 14:09:33 | PODS (nombre:listo:reinicios:imagen) soporteia-api-66ddf99bc6-qb8cc:false:0:docker.io/library/soporteia-api:1.1.0 
+2026-12-06 14:09:38 | ALERTA KubeDeploymentReplicasMismatch -> pending
+2026-12-06 14:09:38 | ALERTA KubePodNotReady -> pending
+2026-12-06 14:09:43 | ALERTA SoporteIALatencyP95AboveSLO -> pending
+2026-12-06 14:09:43 | ALERTA SoporteIASyntheticAvailabilityBelowSLO -> pending
+2026-12-06 14:09:48 | PODS (nombre:listo:reinicios:imagen) soporteia-api-66ddf99bc6-qb8cc:false:1:docker.io/library/soporteia-api:1.1.0 
+2026-12-06 14:09:53 | PODS (nombre:listo:reinicios:imagen) soporteia-api-66ddf99bc6-qb8cc:true:1:docker.io/library/soporteia-api:1.1.0 
+2026-12-06 14:09:58 | ALERTA SoporteIAInstanceDown -> pending
+2026-12-06 14:10:08 | ALERTA KubeDeploymentReplicasMismatch -> resuelta (ya no está activa)
+2026-12-06 14:10:08 | ALERTA KubePodNotReady -> resuelta (ya no está activa)
+2026-12-06 14:10:08 | PODS (nombre:listo:reinicios:imagen) soporteia-api-66ddf99bc6-qb8cc:false:1:docker.io/library/soporteia-api:1.1.0 
+2026-12-06 14:10:24 | ALERTA KubeDeploymentReplicasMismatch -> pending
+2026-12-06 14:10:24 | ALERTA KubePodNotReady -> pending
+2026-12-06 14:10:29 | ALERTA SoporteIAInstanceDown -> resuelta (ya no está activa)
+2026-12-06 14:10:29 | PODS (nombre:listo:reinicios:imagen) soporteia-api-66ddf99bc6-qb8cc:false:2:docker.io/library/soporteia-api:1.1.0 
+2026-12-06 14:10:31 | FASE 2 · pico de 150 VU sostenido (captura)
+2026-12-06 14:10:31 |   p95 1m==2.898751963152404 s · p99 1m==2.97975039408688 s · RPS==13.784386877375475 · in-flight==101 · CPU % límite==33.2654 · sonda=probe_success,http://soporteia-api.soporteia.svc/health,blackbox=0 · versiones=1.1.0=1
+2026-12-06 14:10:34 | ALERTA SoporteIAErrorBudgetBurnSlow -> pending
+2026-12-06 14:10:34 | PODS (nombre:listo:reinicios:imagen) soporteia-api-66ddf99bc6-qb8cc:true:2:docker.io/library/soporteia-api:1.1.0 
+2026-12-06 14:10:39 | ALERTA KubeDeploymentReplicasMismatch -> resuelta (ya no está activa)
+2026-12-06 14:10:39 | ALERTA KubePodNotReady -> resuelta (ya no está activa)
+2026-12-06 14:10:42 | FASE 3 · DETECCIÓN: primera alerta de SoporteIA en firing (página al de guardia)
+2026-12-06 14:10:42 |   p95 1m==2.8852943716479245 s · p99 1m==2.9770588378879985 s · RPS==11.835737024567486 · in-flight==55 · CPU % límite==33.2654 · sonda=probe_success,http://soporteia-api.soporteia.svc/health,blackbox=0 · versiones=1.1.0=1
+2026-12-06 14:10:42 | FASE 4 · TRIAGE inicia (SRE de guardia + dev). Se revisa: dashboard, p95 por ruta, CPU, logs en Loki, versiones
+2026-12-06 14:10:42 |   [SRE] p95 por ruta (2m): /api/v1/orders/{order_id}=2.7960956124124414 /api/v1/chat=2.861775120039899 /api/v1/conversations/{conversation_id}=2.838854577369519 /api/v1/conversations=2.8230088495575223 /api/v1/stores=2.814367816091954 /api/v1/stores/{store_id}/orders=2.864673913043478
+2026-12-06 14:10:42 |   [Ops] CPU % del límite==64.22317667007044 · throttling==0.8951362524183335 · reinicios 15m==2.1049253771144634
+2026-12-06 14:10:42 |   [Ops] pods: soporteia-api-66ddf99bc6-qb8cc 1/1 Running 2; 
+2026-12-06 14:10:42 |   [Dev] versión servida: 1.1.0=1 · cambió con el despliegue de T0
+2026-12-06 14:10:42 |   [SRE] Loki, líneas por nivel en 5 min: null=11135 info=9968 warning=553
+2026-12-06 14:10:42 |   [SRE] muestra de logs guardada en datos/loki-triage.jsonl (40 líneas)
+2026-12-06 14:10:44 | ALERTA SoporteIASyntheticAvailabilityBelowSLO -> firing
+2026-12-06 14:10:49 | CORREO en Mailpit: [FIRING] SoporteIASyntheticAvailabilityBelowSLO (critical) (Created 2026-12-06T19:10:44.692Z)
+2026-12-06 14:10:49 | PODS (nombre:listo:reinicios:imagen) soporteia-api-66ddf99bc6-qb8cc:false:2:docker.io/library/soporteia-api:1.1.0 
+2026-12-06 14:11:05 | ALERTA SoporteIAErrorBudgetBurnFast -> pending
+2026-12-06 14:11:10 | ALERTA KubeDeploymentReplicasMismatch -> pending
+2026-12-06 14:11:10 | ALERTA KubePodNotReady -> pending
+2026-12-06 14:11:10 | PODS (nombre:listo:reinicios:imagen) soporteia-api-66ddf99bc6-qb8cc:false:3:docker.io/library/soporteia-api:1.1.0 
+2026-12-06 14:11:15 | PODS (nombre:listo:reinicios:imagen) soporteia-api-66ddf99bc6-qb8cc:true:3:docker.io/library/soporteia-api:1.1.0 
+2026-12-06 14:11:25 | ALERTA KubeDeploymentReplicasMismatch -> resuelta (ya no está activa)
+2026-12-06 14:11:25 | ALERTA KubePodNotReady -> resuelta (ya no está activa)
+2026-12-06 14:11:30 | PODS (nombre:listo:reinicios:imagen) soporteia-api-66ddf99bc6-qb8cc:false:3:docker.io/library/soporteia-api:1.1.0 
+2026-12-06 14:11:40 | ALERTA KubeDeploymentReplicasMismatch -> pending
+2026-12-06 14:11:40 | ALERTA KubePodNotReady -> pending
+2026-12-06 14:11:40 | ALERTA SoporteIALatencyP95AboveSLO -> firing
+2026-12-06 14:11:46 | PODS (nombre:listo:reinicios:imagen) soporteia-api-66ddf99bc6-qb8cc:false:4:docker.io/library/soporteia-api:1.1.0 
+2026-12-06 14:11:51 | CORREO en Mailpit: [FIRING] SoporteIALatencyP95AboveSLO (warning) (Created 2026-12-06T19:11:49.725Z)
+2026-12-06 14:11:51 | PODS (nombre:listo:reinicios:imagen) soporteia-api-66ddf99bc6-qb8cc:true:4:docker.io/library/soporteia-api:1.1.0 
+2026-12-06 14:11:56 | ALERTA SoporteIAInstanceDown -> pending
+2026-12-06 14:12:06 | PODS (nombre:listo:reinicios:imagen) soporteia-api-66ddf99bc6-qb8cc:false:4:docker.io/library/soporteia-api:1.1.0 
+2026-12-06 14:12:11 | ALERTA KubeDeploymentReplicasMismatch -> resuelta (ya no está activa)
+2026-12-06 14:12:11 | ALERTA KubePodNotReady -> resuelta (ya no está activa)
+2026-12-06 14:12:11 | ALERTA SoporteIAInstanceDown -> resuelta (ya no está activa)
+2026-12-06 14:12:27 | ALERTA KubeDeploymentReplicasMismatch -> pending
+2026-12-06 14:12:27 | ALERTA KubePodNotReady -> pending
+2026-12-06 14:12:37 | ALERTA KubePodCrashLooping -> pending
+2026-12-06 14:12:42 | ALERTA SoporteIAInstanceDown -> pending
+2026-12-06 14:13:08 | ALERTA SoporteIAErrorBudgetBurnFast -> firing
+2026-12-06 14:13:08 | PODS (nombre:listo:reinicios:imagen) soporteia-api-66ddf99bc6-qb8cc:false:5:docker.io/library/soporteia-api:1.1.0 
+2026-12-06 14:13:13 | CORREO en Mailpit: [FIRING] SoporteIAErrorBudgetBurnFast (critical) (Created 2026-12-06T19:13:08.69Z)
+2026-12-06 14:13:13 | PODS (nombre:listo:reinicios:imagen) soporteia-api-66ddf99bc6-qb8cc:true:5:docker.io/library/soporteia-api:1.1.0 
+2026-12-06 14:13:23 | ALERTA KubeDeploymentReplicasMismatch -> resuelta (ya no está activa)
+2026-12-06 14:13:23 | ALERTA KubePodNotReady -> resuelta (ya no está activa)
+2026-12-06 14:13:28 | PODS (nombre:listo:reinicios:imagen) soporteia-api-66ddf99bc6-qb8cc:false:5:docker.io/library/soporteia-api:1.1.0 
+2026-12-06 14:13:39 | ALERTA KubeDeploymentReplicasMismatch -> pending
+2026-12-06 14:13:39 | ALERTA KubePodNotReady -> pending
+2026-12-06 14:13:44 | ALERTA SoporteIAInstanceDown -> firing
+2026-12-06 14:13:49 | CORREO en Mailpit: [FIRING] SoporteIAInstanceDown (critical) (Created 2026-12-06T19:13:44.688Z)
+2026-12-06 14:13:49 | PODS (nombre:listo:reinicios:imagen) soporteia-api-66ddf99bc6-qb8cc:false:6:docker.io/library/soporteia-api:1.1.0 
+2026-12-06 14:13:54 | PODS (nombre:listo:reinicios:imagen) soporteia-api-66ddf99bc6-qb8cc:true:6:docker.io/library/soporteia-api:1.1.0 
+2026-12-06 14:13:59 | ALERTA SoporteIAInstanceDown -> resuelta (ya no está activa)
+2026-12-06 14:14:09 | ALERTA KubeDeploymentReplicasMismatch -> resuelta (ya no está activa)
+2026-12-06 14:14:09 | ALERTA KubePodNotReady -> resuelta (ya no está activa)
+2026-12-06 14:14:10 | PODS (nombre:listo:reinicios:imagen) soporteia-api-66ddf99bc6-qb8cc:false:6:docker.io/library/soporteia-api:1.1.0 
+2026-12-06 14:14:25 | ALERTA KubeDeploymentReplicasMismatch -> pending
+2026-12-06 14:14:25 | ALERTA KubePodNotReady -> pending
+2026-12-06 14:14:40 | ALERTA SoporteIAInstanceDown -> pending
+2026-12-06 14:14:42 | FASE 4 · CONCLUSIÓN del triage: la latencia de POST /chat y la CPU suben desde T0 con v1.1.0; no hay cambio de infraestructura ni de tráfico fuera del pico. Hipótesis: regresión de v1.1.0.
+2026-12-06 14:14:42 |   p95 1m==8.161616161616159 s · p99 1m==9.632323232323232 s · RPS==17.333333333333332 · in-flight=- · CPU % límite==35.07479166666666 · sonda=probe_success,http://soporteia-api.soporteia.svc/health,blackbox=0 · versiones=-
+2026-12-06 14:14:42 | FASE 5 · DECISIÓN DE ROLLBACK (incident commander): volver a v1.0.1 por digest
+2026-12-06 14:14:42 | FASE 5 · conversaciones en memoria antes del rollback: ?
+2026-12-06 14:14:42 | FASE 5 · kubectl rollout undo ejecutado
+2026-12-06 14:14:45 | CORREO en Mailpit: [RESOLVED] SoporteIAInstanceDown (critical) (Created 2026-12-06T19:14:44.689Z)
+2026-12-06 14:14:45 | PODS (nombre:listo:reinicios:imagen) soporteia-api-66ddf99bc6-qb8cc:false:6:docker.io/library/soporteia-api:1.1.0 soporteia-api-6fc7f9fbfc-6cbr6:false:0:docker.io/library/soporteia-api:1.0.1 
+2026-12-06 14:14:48 | FASE 5 · rollback terminado: localhost:5001/soporteia-api:1.0.1@sha256:64ed05f5b774a241f66d6ee2815699b6e6387521c0df01c0e3de991d7b0d806b
+2026-12-06 14:14:48 |   p95 1m==8.161616161616159 s · p99 1m==9.632323232323232 s · RPS==20.433688888888888 · in-flight=- · CPU % límite=- · sonda=probe_success,http://soporteia-api.soporteia.svc/health,blackbox=0 · versiones=-
+2026-12-06 14:14:51 | PODS (nombre:listo:reinicios:imagen) soporteia-api-6fc7f9fbfc-6cbr6:true:0:docker.io/library/soporteia-api:1.0.1 
+2026-12-06 14:14:56 | ALERTA SoporteIAInstanceDown -> resuelta (ya no está activa)
+2026-12-06 14:15:11 | ALERTA KubeDeploymentReplicasMismatch -> resuelta (ya no está activa)
+2026-12-06 14:15:11 | ALERTA KubePodNotReady -> resuelta (ya no está activa)
+2026-12-06 14:16:09 | FASE 6 · RECUPERACIÓN: p95 de 1 min < 500 ms y sonda OK desde 2026-12-06 14:15:08 (sostenido 60 s)
+2026-12-06 14:16:09 |   p95 1m==0.009665791387250544 s · p99 1m==0.02078682634730514 s · RPS==279.8444444444444 · in-flight==0 · CPU % límite==57.470380557309056 · sonda=probe_success,http://soporteia-api.soporteia.svc/health,blackbox=1 · versiones=1.0.1=1
+2026-12-06 14:17:24 | ALERTA SoporteIALatencyP95AboveSLO -> resuelta (ya no está activa)
+2026-12-06 14:17:50 | CORREO en Mailpit: [RESOLVED] SoporteIALatencyP95AboveSLO (warning) (Created 2026-12-06T19:17:49.721Z)
+2026-12-06 14:19:38 | ALERTA SoporteIAErrorBudgetBurnFast -> resuelta (ya no está activa)
+2026-12-06 14:19:43 | ALERTA SoporteIASyntheticAvailabilityBelowSLO -> resuelta (ya no está activa)
+2026-12-06 14:19:48 | CORREO en Mailpit: [RESOLVED] SoporteIASyntheticAvailabilityBelowSLO (critical) (Created 2026-12-06T19:19:44.7Z)
+2026-12-06 14:19:53 | ALERTA KubePodCrashLooping -> resuelta (ya no está activa)
+2026-12-06 14:20:08 | CORREO en Mailpit: [RESOLVED] SoporteIAErrorBudgetBurnFast (critical) (Created 2026-12-06T19:20:08.711Z)
+2026-12-06 14:21:25 | ALERTA SoporteIALatencyP95AboveSLO -> pending
+2026-12-06 14:23:28 | ALERTA SoporteIALatencyP95AboveSLO -> firing
+2026-12-06 14:23:38 | CORREO en Mailpit: [FIRING] SoporteIALatencyP95AboveSLO (warning) (Created 2026-12-06T19:23:34.693Z)
+2026-12-06 14:25:36 | ALERTA SoporteIAErrorBudgetBurnSlow -> firing
+2026-12-06 14:25:46 | CORREO en Mailpit: [FIRING] SoporteIAErrorBudgetBurnSlow (warning) (Created 2026-12-06T19:25:43.682Z)
+2026-12-06 14:31:09 | ALERTA SoporteIALatencyP95AboveSLO -> resuelta (ya no está activa)
+2026-12-06 14:31:35 | CORREO en Mailpit: [RESOLVED] SoporteIALatencyP95AboveSLO (warning) (Created 2026-12-06T19:31:34.719Z)
+2026-12-06 14:33:33 | FASE 7 · k6 terminó (hora real del pod: finishedAt 19:33:33Z, exit code 99 = thresholds incumplidos; línea agregada después desde kubectl)
+2026-12-06 14:33:54 | ALERTA KubeJobFailed -> pending
+2026-12-06 14:37:17 | (el script detectó tarde el fin de k6: esperaba condition=complete y el Job quedó Failed por los thresholds; ver la línea de 14:33:33)
+2026-12-06 14:37:19 |   p95 1m==NaN s · p99 1m==NaN s · RPS==0 · in-flight==0 · CPU % límite==0.7631512680614522 · sonda=probe_success,http://soporteia-api.soporteia.svc/health,blackbox=1 · versiones=1.0.1=1
+2026-12-06 14:37:19 | FIN del experimento
