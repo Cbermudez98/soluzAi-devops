@@ -1484,7 +1484,7 @@ data:
                 "type": "prometheus",
                 "uid": "${datasource}"
               },
-              "expr": "(sum (rate(container_cpu_usage_seconds_total{name=\"soporteia-api\"}[$__rate_interval]))\n/\nsum (container_spec_cpu_quota{name=\"soporteia-api\"} / container_spec_cpu_period{name=\"soporteia-api\"}))\nor\n(sum by (pod) (rate(container_cpu_usage_seconds_total{namespace=\"soporteia\",container=\"api\"}[$__rate_interval]))\n/\nsum by (pod) (container_spec_cpu_quota{namespace=\"soporteia\",container=\"api\"} / container_spec_cpu_period{namespace=\"soporteia\",container=\"api\"}))",
+              "expr": "(sum (rate(container_cpu_usage_seconds_total{name=\"soporteia-api\"}[$__rate_interval]))\n/\nsum (container_spec_cpu_quota{name=\"soporteia-api\"} / container_spec_cpu_period{name=\"soporteia-api\"}))\nor\n(sum by (pod) (rate(container_cpu_usage_seconds_total{namespace=\"soporteia\",container=\"api\"}[$__rate_interval]))\n/\nsum by (pod) (kube_pod_container_resource_limits{namespace=\"soporteia\",container=\"api\",resource=\"cpu\"}))",
               "legendFormat": "CPU {{pod}}",
               "refId": "A"
             }
@@ -1561,7 +1561,7 @@ data:
                 "type": "prometheus",
                 "uid": "${datasource}"
               },
-              "expr": "(sum (container_memory_working_set_bytes{name=\"soporteia-api\"})\n/\nsum (container_spec_memory_limit_bytes{name=\"soporteia-api\"}))\nor\n(sum by (pod) (container_memory_working_set_bytes{namespace=\"soporteia\",container=\"api\"})\n/\nsum by (pod) (container_spec_memory_limit_bytes{namespace=\"soporteia\",container=\"api\"}))",
+              "expr": "(sum (container_memory_working_set_bytes{name=\"soporteia-api\"})\n/\nsum (container_spec_memory_limit_bytes{name=\"soporteia-api\"}))\nor\n(sum by (pod) (container_memory_working_set_bytes{namespace=\"soporteia\",container=\"api\"})\n/\nsum by (pod) (kube_pod_container_resource_limits{namespace=\"soporteia\",container=\"api\",resource=\"memory\"}))",
               "legendFormat": "memoria {{pod}}",
               "refId": "A"
             },
@@ -1570,7 +1570,7 @@ data:
                 "type": "prometheus",
                 "uid": "${datasource}"
               },
-              "expr": "clamp((sum (predict_linear(container_memory_working_set_bytes{name=\"soporteia-api\"}[15m], 3600))\n/\nsum (container_spec_memory_limit_bytes{name=\"soporteia-api\"}))\nor\n(sum by (pod) (predict_linear(container_memory_working_set_bytes{namespace=\"soporteia\",container=\"api\"}[15m], 3600))\n/\nsum by (pod) (container_spec_memory_limit_bytes{namespace=\"soporteia\",container=\"api\"})), 0, 2)",
+              "expr": "clamp((sum (predict_linear(container_memory_working_set_bytes{name=\"soporteia-api\"}[15m], 3600))\n/\nsum (container_spec_memory_limit_bytes{name=\"soporteia-api\"}))\nor\n(sum by (pod) (predict_linear(container_memory_working_set_bytes{namespace=\"soporteia\",container=\"api\"}[15m], 3600))\n/\nsum by (pod) (kube_pod_container_resource_limits{namespace=\"soporteia\",container=\"api\",resource=\"memory\"})), 0, 2)",
               "legendFormat": "predicción a 1 h {{pod}}",
               "refId": "B"
             }
