@@ -1,5 +1,9 @@
 """Acceso a datos de cada entidad."""
 
+# Anotaciones diferidas: el método `list` de los repositorios oculta el builtin dentro de la
+# clase, y mutmut define copias de los métodos después de él (`-> list[Store]` fallaría).
+from __future__ import annotations
+
 from app.models.database import InMemoryDatabase, db
 from app.models.entities import Conversation, Order, Store
 
