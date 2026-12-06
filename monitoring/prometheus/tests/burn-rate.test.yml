@@ -73,14 +73,16 @@ tests:
         values: "0+90x80"
       - series: 'http_requests_total{job="soporteia-api",handler="/api/v1/chat",method="POST",status="500"}'
         values: "0+10x60 600x20"
+    # promtool evalúa en paralelo el grupo de recording rules y el de alertas: en el minuto 61 la
+    # alerta puede leer el burn rate de ese tick (19,69x) o del anterior (20x). Por eso aquí se
+    # comprueba el estado firing con ALERTS y no el texto de la descripción.
+    promql_expr_test:
+      - expr: ALERTS{alertname="SoporteIAErrorBudgetBurnFast", alertstate="firing"}
+        eval_time: 61m
+        exp_samples:
+          - labels: 'ALERTS{alertname="SoporteIAErrorBudgetBurnFast", alertstate="firing", severity="critical", sli="http_5xx"}'
+            value: 1
     alert_rule_test:
-      - eval_time: 61m
-        alertname: SoporteIAErrorBudgetBurnFast
-        exp_alerts:
-          - exp_labels: {severity: critical, sli: http_5xx}
-            exp_annotations:
-              summary: SoporteIA consume el error budget 14,4 veces más rápido de lo sostenible
-              description: "Burn rate en 1 h (http_5xx): 19.69x. A este ritmo el presupuesto mensual se agota en menos de 2 días."
       - eval_time: 70m
         alertname: SoporteIAErrorBudgetBurnFast
         exp_alerts: []
