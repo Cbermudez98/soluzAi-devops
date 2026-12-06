@@ -34,6 +34,8 @@ La configuración está en `pyproject.toml` (`[tool.mutmut]`). `mutants/` está 
 
 Con 99 % de cobertura, 154 mutantes no hacían fallar ninguna prueba.
 
+![mutmut antes y después](evidencias/33-mutmut-antes-despues.png)
+
 ## Qué encontró
 
 Huecos reales, ahora cubiertos con pruebas:
