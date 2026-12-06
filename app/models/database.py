@@ -41,7 +41,7 @@ class InMemoryDatabase:
                 store_id=store.id,
                 code=str(1000 + i),
                 customer_email=f"cliente{i}@correo.com",
-                total=round(25_000 + i * 7_500.5, 2),
+                total=25_000 + i * 7_500.5,
                 status=statuses[i % len(statuses)],
             )
             self.orders[order.id] = order
