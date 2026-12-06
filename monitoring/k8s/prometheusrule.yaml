@@ -1,0 +1,149 @@
+# GENERADO por monitoring/k8s/render-manifests.sh; editar monitoring/prometheus/rules/, no este archivo.
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: soporteia-slo
+  namespace: soporteia
+  labels:
+    app: soporteia-api
+    release: kube-prometheus-stack
+spec:
+  groups:
+    - name: soporteia-slo
+      rules:
+        - alert: SoporteIAAvailabilityBelowSLO
+          expr: |
+            sum(rate(http_requests_total{job="soporteia-api",handler=~"/api/v1/.*",status!~"5.."}[5m]))
+              /
+            sum(rate(http_requests_total{job="soporteia-api",handler=~"/api/v1/.*"}[5m]))
+              < 0.995
+          for: 2m
+          labels:
+            severity: critical
+          annotations:
+            summary: Disponibilidad de SoporteIA por debajo del SLO (99,5 %)
+            description: "Disponibilidad en 5 min: {{ $value | humanizePercentage }}."
+  
+        - alert: SoporteIALatencyP95AboveSLO
+          expr: |
+            histogram_quantile(0.95,
+              sum by (le) (rate(http_request_duration_seconds_bucket{job="soporteia-api",handler=~"/api/v1/.*"}[5m]))
+            ) > 0.5
+          for: 2m
+          labels:
+            severity: warning
+          annotations:
+            summary: Latencia p95 de SoporteIA por encima de 500 ms
+            description: "p95 en 5 min: {{ $value | humanizeDuration }}."
+  
+        - alert: SoporteIA5xxRateAboveSLO
+          expr: |
+            sum(rate(http_requests_total{job="soporteia-api",handler=~"/api/v1/.*",status=~"5.."}[5m]))
+              /
+            sum(rate(http_requests_total{job="soporteia-api",handler=~"/api/v1/.*"}[5m]))
+              > 0.005
+          for: 2m
+          labels:
+            severity: critical
+          annotations:
+            summary: Errores 5xx de SoporteIA por encima del 0,5 %
+            description: "Tasa de 5xx en 5 min: {{ $value | humanizePercentage }}."
+  
+        # Si la API está caída no expone métricas y las tres reglas anteriores no se pueden
+        # evaluar. Esta regla mide la disponibilidad desde fuera (blackbox exporter): una caída
+        # de un minuto ya la deja por debajo del SLO en la ventana de 5 min.
+        - alert: SoporteIASyntheticAvailabilityBelowSLO
+          expr: avg_over_time(probe_success{job="blackbox"}[5m]) < 0.995
+          for: 1m
+          labels:
+            severity: critical
+          annotations:
+            summary: Disponibilidad externa de SoporteIA por debajo del SLO (99,5 %)
+            description: "Sondas a /health exitosas en 5 min: {{ $value | humanizePercentage }}."
+  
+        # Ninguna instancia raspable. "or vector(0)" cubre Kubernetes sin pods, donde el target
+        # desaparece en lugar de quedar con up == 0.
+        - alert: SoporteIAInstanceDown
+          expr: (sum(up{job="soporteia-api"}) or vector(0)) == 0
+          for: 1m
+          labels:
+            severity: critical
+            job: soporteia-api
+          annotations:
+            summary: SoporteIA no responde a Prometheus
+            description: "No hay ninguna instancia de soporteia-api que Prometheus pueda raspar."
+    - name: soporteia-sli
+      interval: 30s
+      rules:
+        - record: slo:error_ratio:rate5m
+          labels:
+            sli: http_5xx
+          expr: |
+            (sum(rate(http_requests_total{job="soporteia-api",handler=~"/api/v1/.*",status=~"5.."}[5m])) or vector(0))
+              /
+            sum(rate(http_requests_total{job="soporteia-api",handler=~"/api/v1/.*"}[5m]))
+        - record: slo:error_ratio:rate5m
+          labels:
+            sli: probe
+          expr: 1 - avg(avg_over_time(probe_success{job="blackbox"}[5m]))
+        - record: slo:error_ratio:rate30m
+          labels:
+            sli: http_5xx
+          expr: |
+            (sum(rate(http_requests_total{job="soporteia-api",handler=~"/api/v1/.*",status=~"5.."}[30m])) or vector(0))
+              /
+            sum(rate(http_requests_total{job="soporteia-api",handler=~"/api/v1/.*"}[30m]))
+        - record: slo:error_ratio:rate30m
+          labels:
+            sli: probe
+          expr: 1 - avg(avg_over_time(probe_success{job="blackbox"}[30m]))
+        - record: slo:error_ratio:rate1h
+          labels:
+            sli: http_5xx
+          expr: |
+            (sum(rate(http_requests_total{job="soporteia-api",handler=~"/api/v1/.*",status=~"5.."}[1h])) or vector(0))
+              /
+            sum(rate(http_requests_total{job="soporteia-api",handler=~"/api/v1/.*"}[1h]))
+        - record: slo:error_ratio:rate1h
+          labels:
+            sli: probe
+          expr: 1 - avg(avg_over_time(probe_success{job="blackbox"}[1h]))
+        - record: slo:error_ratio:rate6h
+          labels:
+            sli: http_5xx
+          expr: |
+            (sum(rate(http_requests_total{job="soporteia-api",handler=~"/api/v1/.*",status=~"5.."}[6h])) or vector(0))
+              /
+            sum(rate(http_requests_total{job="soporteia-api",handler=~"/api/v1/.*"}[6h]))
+        - record: slo:error_ratio:rate6h
+          labels:
+            sli: probe
+          expr: 1 - avg(avg_over_time(probe_success{job="blackbox"}[6h]))
+  
+    - name: soporteia-burn-rate
+      rules:
+        # Página: el 2 % del presupuesto de 30 días se gasta en 1 h.
+        - alert: SoporteIAErrorBudgetBurnFast
+          expr: |
+            (slo:error_ratio:rate1h / 0.005) > 14.4
+              and
+            (slo:error_ratio:rate5m / 0.005) > 14.4
+          for: 2m
+          labels:
+            severity: critical
+          annotations:
+            summary: SoporteIA consume el error budget 14,4 veces más rápido de lo sostenible
+            description: "Burn rate en 1 h ({{ $labels.sli }}): {{ $value | humanize }}x. A este ritmo el presupuesto mensual se agota en menos de 2 días."
+  
+        # Ticket: el 5 % del presupuesto se gasta en 6 h.
+        - alert: SoporteIAErrorBudgetBurnSlow
+          expr: |
+            (slo:error_ratio:rate6h / 0.005) > 6
+              and
+            (slo:error_ratio:rate30m / 0.005) > 6
+          for: 15m
+          labels:
+            severity: warning
+          annotations:
+            summary: SoporteIA consume el error budget 6 veces más rápido de lo sostenible
+            description: "Burn rate en 6 h ({{ $labels.sli }}): {{ $value | humanize }}x."

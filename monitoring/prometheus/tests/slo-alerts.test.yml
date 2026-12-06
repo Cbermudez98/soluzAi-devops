@@ -1,0 +1,120 @@
+# Pruebas unitarias de las alertas: promtool test rules monitoring/prometheus/tests/slo-alerts.test.yml
+# (con Docker: ver docs/MONITOREO.md). Cada caso reproduce un incidente con series sintéticas.
+rule_files:
+  - ../rules/slo-alerts.yml
+
+evaluation_interval: 15s
+
+tests:
+  # Caída de ~60 s como la del caos del 5 dic: la app no expone métricas, pero la sonda externa sí falla.
+  - interval: 15s
+    input_series:
+      - series: 'probe_success{job="blackbox",instance="http://api:8080/health"}'
+        values: "1x20 0x4 1x20"   # 0x4 = 5 sondas fallidas (75 s), como la caída del 5 dic
+      - series: 'up{job="soporteia-api",instance="api:8080"}'
+        values: "1x20 0x4 1x20"   # 0x4 = 5 sondas fallidas (75 s), como la caída del 5 dic
+    alert_rule_test:
+      - eval_time: 4m
+        alertname: SoporteIASyntheticAvailabilityBelowSLO
+        exp_alerts: []
+      - eval_time: 6m30s
+        alertname: SoporteIASyntheticAvailabilityBelowSLO
+        exp_alerts:
+          - exp_labels:
+              severity: critical
+              job: blackbox
+              instance: http://api:8080/health
+            exp_annotations:
+              summary: Disponibilidad externa de SoporteIA por debajo del SLO (99,5 %)
+              description: "Sondas a /health exitosas en 5 min: 75%."
+
+  # Kubernetes sin pods: el target desaparece (no hay serie up), no queda en 0.
+  - interval: 15s
+    input_series:
+      - series: 'up{job="soporteia-api",instance="10.0.0.1:8080"}'
+        values: "1x8 stale"
+    alert_rule_test:
+      - eval_time: 1m
+        alertname: SoporteIAInstanceDown
+        exp_alerts: []
+      - eval_time: 4m
+        alertname: SoporteIAInstanceDown
+        exp_alerts:
+          - exp_labels:
+              severity: critical
+              job: soporteia-api
+            exp_annotations:
+              summary: SoporteIA no responde a Prometheus
+              description: "No hay ninguna instancia de soporteia-api que Prometheus pueda raspar."
+
+  # Instancia que responde pero Prometheus no puede raspar (up == 0).
+  - interval: 15s
+    input_series:
+      - series: 'up{job="soporteia-api",instance="api:8080"}'
+        values: "0x10"
+    alert_rule_test:
+      - eval_time: 2m
+        alertname: SoporteIAInstanceDown
+        exp_alerts:
+          - exp_labels:
+              severity: critical
+              job: soporteia-api
+            exp_annotations:
+              summary: SoporteIA no responde a Prometheus
+              description: "No hay ninguna instancia de soporteia-api que Prometheus pueda raspar."
+
+  # Tráfico sano: ninguna alerta del SLO.
+  - interval: 15s
+    input_series:
+      - series: 'http_requests_total{job="soporteia-api",handler="/api/v1/chat",method="POST",status="200"}'
+        values: "0+100x40"
+      - series: 'http_request_duration_seconds_bucket{job="soporteia-api",handler="/api/v1/chat",method="POST",status="200",le="0.1"}'
+        values: "0+100x40"
+      - series: 'http_request_duration_seconds_bucket{job="soporteia-api",handler="/api/v1/chat",method="POST",status="200",le="+Inf"}'
+        values: "0+100x40"
+    alert_rule_test:
+      - eval_time: 9m
+        alertname: SoporteIAAvailabilityBelowSLO
+        exp_alerts: []
+      - eval_time: 9m
+        alertname: SoporteIALatencyP95AboveSLO
+        exp_alerts: []
+      - eval_time: 9m
+        alertname: SoporteIA5xxRateAboveSLO
+        exp_alerts: []
+
+  # 2 % de 5xx y p95 lento: disparan disponibilidad, 5xx y latencia.
+  - interval: 15s
+    input_series:
+      - series: 'http_requests_total{job="soporteia-api",handler="/api/v1/chat",method="POST",status="200"}'
+        values: "0+98x40"
+      - series: 'http_requests_total{job="soporteia-api",handler="/api/v1/chat",method="POST",status="500"}'
+        values: "0+2x40"
+      - series: 'http_request_duration_seconds_bucket{job="soporteia-api",handler="/api/v1/chat",method="POST",status="200",le="0.5"}'
+        values: "0+50x40"
+      - series: 'http_request_duration_seconds_bucket{job="soporteia-api",handler="/api/v1/chat",method="POST",status="200",le="3"}'
+        values: "0+90x40"
+      - series: 'http_request_duration_seconds_bucket{job="soporteia-api",handler="/api/v1/chat",method="POST",status="200",le="+Inf"}'
+        values: "0+100x40"
+    alert_rule_test:
+      - eval_time: 9m
+        alertname: SoporteIAAvailabilityBelowSLO
+        exp_alerts:
+          - exp_labels: {severity: critical}
+            exp_annotations:
+              summary: Disponibilidad de SoporteIA por debajo del SLO (99,5 %)
+              description: "Disponibilidad en 5 min: 98%."
+      - eval_time: 9m
+        alertname: SoporteIA5xxRateAboveSLO
+        exp_alerts:
+          - exp_labels: {severity: critical}
+            exp_annotations:
+              summary: Errores 5xx de SoporteIA por encima del 0,5 %
+              description: "Tasa de 5xx en 5 min: 2%."
+      - eval_time: 9m
+        alertname: SoporteIALatencyP95AboveSLO
+        exp_alerts:
+          - exp_labels: {severity: warning}
+            exp_annotations:
+              summary: Latencia p95 de SoporteIA por encima de 500 ms
+              description: "p95 en 5 min: 3s."

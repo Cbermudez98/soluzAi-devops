@@ -1,0 +1,39 @@
+# Valores mínimos de kube-prometheus-stack para validar el monitoreo en un clúster kind local.
+# Credenciales solo de laboratorio, igual que en Docker Compose (docs/MONITOREO.md).
+grafana:
+  adminUser: admin
+  adminPassword: admin
+  defaultDashboardsEnabled: false
+  # Igual que en Compose: el dashboard se puede abrir sin login (solo lectura).
+  grafana.ini:
+    auth.anonymous:
+      enabled: true
+      org_role: Viewer
+  sidecar:
+    dashboards:
+      enabled: true
+      label: grafana_dashboard
+      labelValue: "1"
+
+prometheus:
+  prometheusSpec:
+    scrapeInterval: 15s
+    evaluationInterval: 15s
+    retention: 6h
+    resources:
+      requests:
+        memory: 400Mi
+
+# El correo ya se demuestra en Compose; aquí se ahorran recursos del portátil.
+alertmanager:
+  enabled: false
+
+# En kind estos componentes escuchan solo en localhost del nodo: quedarían como targets caídos.
+kubeEtcd:
+  enabled: false
+kubeControllerManager:
+  enabled: false
+kubeScheduler:
+  enabled: false
+kubeProxy:
+  enabled: false

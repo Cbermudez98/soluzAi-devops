@@ -1,0 +1,30 @@
+# Enruta las alertas de Prometheus a un correo de laboratorio. Mailpit (http://localhost:8025)
+# recibe el SMTP y muestra los mensajes; no sale nada a Internet ni hay credenciales.
+global:
+  smtp_smarthost: mailpit:1025
+  smtp_from: alertmanager@soporteia.local
+  smtp_require_tls: false
+
+route:
+  receiver: sre-email
+  group_by: [alertname]
+  group_wait: 10s
+  group_interval: 1m
+  repeat_interval: 1h
+  routes:
+    - matchers: [severity="critical"]
+      receiver: sre-email
+      group_wait: 5s
+
+receivers:
+  - name: sre-email
+    email_configs:
+      - to: sre@soporteia.local
+        send_resolved: true
+        headers:
+          Subject: '[{{ .Status | toUpper }}] {{ .CommonLabels.alertname }} ({{ .CommonLabels.severity }})'
+
+inhibit_rules:
+  # Si no hay ninguna instancia, no tiene sentido avisar además de la latencia o los 5xx.
+  - source_matchers: [alertname="SoporteIAInstanceDown"]
+    target_matchers: [severity="warning"]

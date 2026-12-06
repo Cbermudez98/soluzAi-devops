@@ -1,0 +1,66 @@
+# Alertas de los SLO del curso (clase 5) sobre el tráfico de negocio (/api/v1).
+# Disponibilidad >= 99,5 % · latencia p95 < 500 ms · errores 5xx < 0,5 %.
+groups:
+  - name: soporteia-slo
+    rules:
+      - alert: SoporteIAAvailabilityBelowSLO
+        expr: |
+          sum(rate(http_requests_total{job="soporteia-api",handler=~"/api/v1/.*",status!~"5.."}[5m]))
+            /
+          sum(rate(http_requests_total{job="soporteia-api",handler=~"/api/v1/.*"}[5m]))
+            < 0.995
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: Disponibilidad de SoporteIA por debajo del SLO (99,5 %)
+          description: "Disponibilidad en 5 min: {{ $value | humanizePercentage }}."
+
+      - alert: SoporteIALatencyP95AboveSLO
+        expr: |
+          histogram_quantile(0.95,
+            sum by (le) (rate(http_request_duration_seconds_bucket{job="soporteia-api",handler=~"/api/v1/.*"}[5m]))
+          ) > 0.5
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: Latencia p95 de SoporteIA por encima de 500 ms
+          description: "p95 en 5 min: {{ $value | humanizeDuration }}."
+
+      - alert: SoporteIA5xxRateAboveSLO
+        expr: |
+          sum(rate(http_requests_total{job="soporteia-api",handler=~"/api/v1/.*",status=~"5.."}[5m]))
+            /
+          sum(rate(http_requests_total{job="soporteia-api",handler=~"/api/v1/.*"}[5m]))
+            > 0.005
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: Errores 5xx de SoporteIA por encima del 0,5 %
+          description: "Tasa de 5xx en 5 min: {{ $value | humanizePercentage }}."
+
+      # Si la API está caída no expone métricas y las tres reglas anteriores no se pueden
+      # evaluar. Esta regla mide la disponibilidad desde fuera (blackbox exporter): una caída
+      # de un minuto ya la deja por debajo del SLO en la ventana de 5 min.
+      - alert: SoporteIASyntheticAvailabilityBelowSLO
+        expr: avg_over_time(probe_success{job="blackbox"}[5m]) < 0.995
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: Disponibilidad externa de SoporteIA por debajo del SLO (99,5 %)
+          description: "Sondas a /health exitosas en 5 min: {{ $value | humanizePercentage }}."
+
+      # Ninguna instancia raspable. "or vector(0)" cubre Kubernetes sin pods, donde el target
+      # desaparece en lugar de quedar con up == 0.
+      - alert: SoporteIAInstanceDown
+        expr: (sum(up{job="soporteia-api"}) or vector(0)) == 0
+        for: 1m
+        labels:
+          severity: critical
+          job: soporteia-api
+        annotations:
+          summary: SoporteIA no responde a Prometheus
+          description: "No hay ninguna instancia de soporteia-api que Prometheus pueda raspar."

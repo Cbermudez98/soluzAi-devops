@@ -1,0 +1,22 @@
+# Raspa /metrics de la API desplegada por el chart k8s/chart (namespace soporteia).
+# Requiere kube-prometheus-stack instalado con el nombre de release "kube-prometheus-stack";
+# si el release tiene otro nombre, ajustar la etiqueta "release".
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: soporteia-api
+  namespace: soporteia
+  labels:
+    app: soporteia-api
+    release: kube-prometheus-stack
+spec:
+  selector:
+    matchLabels:
+      app: soporteia-api
+  namespaceSelector:
+    matchNames:
+      - soporteia
+  endpoints:
+    - port: http
+      path: /metrics
+      interval: 15s

@@ -1,0 +1,50 @@
+// Grafana Alloy (sucesor de Promtail): lee los logs del contenedor de la API por el socket de
+// Docker, extrae el nivel del JSON como etiqueta y los envía a Loki.
+// En Kubernetes este papel lo cumple el chart de Alloy/Loki con descubrimiento de pods.
+
+discovery.docker "api" {
+  host = "unix:///var/run/docker.sock"
+
+  filter {
+    name   = "name"
+    values = ["soporteia-api"]
+  }
+}
+
+discovery.relabel "api" {
+  targets = []
+
+  rule {
+    source_labels = ["__meta_docker_container_name"]
+    regex         = "/(.*)"
+    target_label  = "container"
+  }
+}
+
+loki.source.docker "api" {
+  host          = "unix:///var/run/docker.sock"
+  targets       = discovery.docker.api.targets
+  relabel_rules = discovery.relabel.api.rules
+  labels        = {job = "soporteia-api"}
+  forward_to    = [loki.process.json.receiver]
+}
+
+// Solo `level` va como etiqueta (pocos valores); handler y status quedan en la línea
+// y se filtran con `| json` en LogQL, para no disparar la cardinalidad de Loki.
+loki.process "json" {
+  stage.json {
+    expressions = {level = "level"}
+  }
+
+  stage.labels {
+    values = {level = ""}
+  }
+
+  forward_to = [loki.write.local.receiver]
+}
+
+loki.write "local" {
+  endpoint {
+    url = "http://loki:3100/loki/api/v1/push"
+  }
+}
