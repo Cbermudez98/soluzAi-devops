@@ -43,7 +43,7 @@ promql() {
   curl -fsS --max-time 5 -G "$PROMETHEUS/api/v1/query" --data-urlencode "query=$1" 2>/dev/null |
     python3 -c 'import json,sys
 r = json.load(sys.stdin)["data"]["result"]
-print(f"{float(r[0][\"value\"][1]):.3g}" if r else "-")' 2>/dev/null || echo "-"
+print("%.3g" % float(r[0]["value"][1]) if r else "-")' 2>/dev/null || echo "-"
 }
 
 annotate() { # annotate <texto> <inicio_epoch> : región en el dashboard
@@ -87,7 +87,8 @@ experiment() { # experiment <id> <nombre> <hipótesis> <comando...>
   "$@"
   local dur=$(($(date +%s) - t0))
   sleep 10 # que Prometheus raspe el final del experimento
-  observe $((dur + 10))
+  # La ventana empieza 15 s antes de la inyección para ver el estado previo (p. ej. un reinicio).
+  observe $((dur + 25))
   annotate "$id · $name" "$t0"
   wait_healthy
   log "Recuperado; ${RECOVERY}s de estado estable"

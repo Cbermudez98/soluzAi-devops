@@ -1539,7 +1539,7 @@
       "type": "timeseries",
       "id": 26,
       "title": "Memoria (% del límite de 256 Mi)",
-      "description": "Working set del contenedor sobre su límite. La predicción usa predict_linear sobre 15 min y proyecta 1 h: si cruza el 100 %, el contenedor sería terminado por OOM.",
+      "description": "Working set del contenedor sobre su límite. La predicción usa predict_linear sobre 15 min y proyecta 1 h: si cruza el 100 %, el contenedor sería terminado por OOM. Se acota a 200 %: justo después de un reinicio la pendiente del arranque la dispara.",
       "datasource": {
         "type": "prometheus",
         "uid": "${datasource}"
@@ -1565,7 +1565,7 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "(sum (predict_linear(container_memory_working_set_bytes{name=\"soporteia-api\"}[15m], 3600))\n/\nsum (container_spec_memory_limit_bytes{name=\"soporteia-api\"}))\nor\n(sum by (pod) (predict_linear(container_memory_working_set_bytes{namespace=\"soporteia\",container=\"api\"}[15m], 3600))\n/\nsum by (pod) (container_spec_memory_limit_bytes{namespace=\"soporteia\",container=\"api\"}))",
+          "expr": "clamp((sum (predict_linear(container_memory_working_set_bytes{name=\"soporteia-api\"}[15m], 3600))\n/\nsum (container_spec_memory_limit_bytes{name=\"soporteia-api\"}))\nor\n(sum by (pod) (predict_linear(container_memory_working_set_bytes{namespace=\"soporteia\",container=\"api\"}[15m], 3600))\n/\nsum by (pod) (container_spec_memory_limit_bytes{namespace=\"soporteia\",container=\"api\"})), 0, 2)",
           "legendFormat": "predicción a 1 h {{pod}}",
           "refId": "B"
         }
@@ -1999,7 +1999,7 @@
       "type": "timeseries",
       "id": 34,
       "title": "Líneas de log por nivel",
-      "description": "Log de acceso JSON de la API recogido por Alloy en Loki. Un salto de warning/error acompaña a los 4xx/5xx del dashboard. En Kubernetes requiere Loki.",
+      "description": "Log de acceso JSON de la API recogido por Alloy en Loki (las líneas de uvicorn, que no son JSON, no tienen nivel y quedan fuera). Un salto de warning/error acompaña a los 4xx/5xx del dashboard. En Kubernetes requiere Loki.",
       "datasource": {
         "type": "loki",
         "uid": "${logs}"
@@ -2016,7 +2016,7 @@
             "type": "loki",
             "uid": "${logs}"
           },
-          "expr": "sum by (level) (count_over_time({job=\"soporteia-api\"} [$__auto]))",
+          "expr": "sum by (level) (count_over_time({job=\"soporteia-api\", level=~\".+\"} [$__auto]))",
           "legendFormat": "{{level}}",
           "refId": "A",
           "queryType": "range"
