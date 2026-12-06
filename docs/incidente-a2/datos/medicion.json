@@ -1,0 +1,659 @@
+{
+  "eventos": {
+    "k6_start": "14:01:01",
+    "deploy": "14:06:31",
+    "deploy_done": "14:06:37",
+    "peak_start": "14:09:01",
+    "peak_full": "14:10:31",
+    "detected": "14:10:42",
+    "triage": "14:10:42",
+    "decision": "14:14:42",
+    "undo": "14:14:42",
+    "rollback_done": "14:14:48",
+    "recovered_logged": "14:16:09",
+    "recovered": "14:15:08",
+    "k6_end": "14:33:33",
+    "impact_start": "14:09:31",
+    "relapse_start": "14:19:38",
+    "relapse_end": "14:27:08"
+  },
+  "alertas": {
+    "KubeDeploymentReplicasMismatch:pending": "14:09:38",
+    "KubePodNotReady:pending": "14:09:38",
+    "SoporteIALatencyP95AboveSLO:pending": "14:09:43",
+    "SoporteIASyntheticAvailabilityBelowSLO:pending": "14:09:43",
+    "SoporteIAInstanceDown:pending": "14:09:58",
+    "SoporteIAErrorBudgetBurnSlow:pending": "14:10:34",
+    "SoporteIASyntheticAvailabilityBelowSLO:firing": "14:10:44",
+    "SoporteIASyntheticAvailabilityBelowSLO:correo": "14:10:49",
+    "SoporteIAErrorBudgetBurnFast:pending": "14:11:05",
+    "SoporteIALatencyP95AboveSLO:firing": "14:11:40",
+    "SoporteIALatencyP95AboveSLO:correo": "14:11:51",
+    "KubePodCrashLooping:pending": "14:12:37",
+    "SoporteIAErrorBudgetBurnFast:firing": "14:13:08",
+    "SoporteIAErrorBudgetBurnFast:correo": "14:13:13",
+    "SoporteIAInstanceDown:firing": "14:13:44",
+    "SoporteIAInstanceDown:correo": "14:13:49",
+    "SoporteIAErrorBudgetBurnSlow:firing": "14:25:36",
+    "SoporteIAErrorBudgetBurnSlow:correo": "14:25:46",
+    "KubeJobFailed:pending": "14:33:54"
+  },
+  "tiempos_s": {
+    "MTTD_despliegue_a_firing": 251.0,
+    "MTTD_inicio_impacto_a_firing": 71.0,
+    "MTTA_firing_a_decision_rollback": 240.0,
+    "despliegue_a_decision_rollback": 491.0,
+    "rollback_duracion": 6.0,
+    "MTTR_inicio_impacto_a_recuperacion": 337.0,
+    "MTTR_firing_a_recuperacion": 266.0,
+    "exposicion_v1.1.0": 491.0
+  },
+  "ventanas": {
+    "linea_base_v1.0.1": {
+      "ventana": "linea_base_v1.0.1",
+      "desde": "14:02:01",
+      "hasta": "14:06:31",
+      "duracion_s": 270,
+      "app_solicitudes": 10094.7047681792,
+      "app_5xx": 0.0,
+      "app_499": 0.0,
+      "app_p50_s": 0.005077218021088509,
+      "app_p95_s": 0.009646714240068166,
+      "app_p99_s": 0.01719710144927553,
+      "app_p95_1m_max_s": 0.009859459459459461,
+      "k6_solicitudes": 10741.27162298055,
+      "k6_status": {
+        "200": 10741.27162298055
+      },
+      "k6_fallas_por_tipo": {},
+      "k6_p95_max_s": 0.014289177399999999,
+      "k6_max_s": 0.08397045900000001,
+      "cpu_pct_limite_avg": 16.671782278046464,
+      "cpu_pct_limite_max": 19.52854584401446,
+      "throttling_max": 0.003424657534246575,
+      "inflight_max": 0.0,
+      "reinicios": 0.0,
+      "replicas_disponibles_min": 1.0,
+      "sonda_exito": 1.0,
+      "burn_http_5xx_5m_max": 0.0,
+      "burn_http_5xx_1h_max": 0.0,
+      "burn_probe_5m_max": 0.0,
+      "burn_probe_1h_max": 0.0,
+      "disp_app": 1.0,
+      "k6_fallidas": 0,
+      "k6_404": 0,
+      "disp_k6": 1.0,
+      "presupuesto_consumido_pct_app": 0.0,
+      "presupuesto_consumido_pct_sonda": 0.0,
+      "presupuesto_consumido_pct_k6": 0.0,
+      "calidad_intent_correctorder_status": {
+        "tasa": 1.0,
+        "respuestas_200": 2861
+      },
+      "calidad_intent_correctescalation": {
+        "tasa": 1.0,
+        "respuestas_200": 1012
+      },
+      "calidad_intent_correctfaq": {
+        "tasa": 1.0,
+        "respuestas_200": 1146
+      },
+      "calidad_escalation_missed": {
+        "tasa": 0.0,
+        "respuestas_200": 1012
+      },
+      "intenciones_app": {
+        "1.0.1/greeting": 0.0,
+        "1.0.1/faq": 1147.7512029270245,
+        "1.0.1/order_status": 2877.8484959000484,
+        "1.0.1/escalation": 1018.5762520440936,
+        "1.0.1/unknown": 0.0
+      },
+      "escalamientos_app": {
+        "1.0.1": 1018.5762520440936
+      }
+    },
+    "v1.1.0_carga_normal": {
+      "ventana": "v1.1.0_carga_normal",
+      "desde": "14:06:37",
+      "hasta": "14:09:01",
+      "duracion_s": 144,
+      "app_solicitudes": 4526.290911111111,
+      "app_5xx": 0.0,
+      "app_499": 0.0,
+      "app_p50_s": 0.03756713071876003,
+      "app_p95_s": 0.27812834001298353,
+      "app_p99_s": 0.41446764968837635,
+      "app_p95_1m_max_s": 0.28344444444444455,
+      "k6_solicitudes": 4887.730618786454,
+      "k6_status": {
+        "200": 4662.59425515009,
+        "404": 225.13636363636363
+      },
+      "k6_fallas_por_tipo": {},
+      "k6_p95_max_s": 0.20474740869999983,
+      "k6_max_s": 0.5993260840000001,
+      "cpu_pct_limite_avg": 65.94090793370853,
+      "cpu_pct_limite_max": 86.14408151956411,
+      "throttling_max": 0.6646153846153845,
+      "inflight_max": 4.0,
+      "reinicios": 0.0,
+      "replicas_disponibles_min": 1.0,
+      "sonda_exito": 1.0,
+      "burn_http_5xx_5m_max": 0.0,
+      "burn_http_5xx_1h_max": 0.0,
+      "burn_probe_5m_max": 0.0,
+      "burn_probe_1h_max": 0.0,
+      "disp_app": 1.0,
+      "k6_fallidas": 0,
+      "k6_404": 225.13636363636363,
+      "disp_k6": 1.0,
+      "presupuesto_consumido_pct_app": 0.0,
+      "presupuesto_consumido_pct_sonda": 0.0,
+      "presupuesto_consumido_pct_k6": 0.0,
+      "calidad_intent_correctorder_status": {
+        "tasa": 0.7246484085862325,
+        "respuestas_200": 1351
+      },
+      "calidad_intent_correctescalation": {
+        "tasa": 0.558252427184466,
+        "respuestas_200": 412
+      },
+      "calidad_intent_correctfaq": {
+        "tasa": 1.0,
+        "respuestas_200": 508
+      },
+      "calidad_escalation_missed": {
+        "tasa": 0.441747572815534,
+        "respuestas_200": 412
+      },
+      "intenciones_app": {
+        "1.1.0/greeting": 0.0,
+        "1.1.0/faq": 715.988375,
+        "1.1.0/order_status": 1041.9899833333332,
+        "1.1.0/escalation": 231.71166666666667,
+        "1.1.0/unknown": 273.4184166666667
+      },
+      "escalamientos_app": {
+        "1.1.0": 231.71166666666667
+      }
+    },
+    "incidente_impacto": {
+      "ventana": "incidente_impacto",
+      "desde": "14:09:31",
+      "hasta": "14:15:08",
+      "duracion_s": 337,
+      "app_solicitudes": 12244.816257674482,
+      "app_5xx": 0.0,
+      "app_499": 0.0,
+      "app_p50_s": 0.6468622187976777,
+      "app_p95_s": 6.381420652960435,
+      "app_p99_s": 9.276284130592087,
+      "app_p95_1m_max_s": 9.532377049180328,
+      "k6_solicitudes": 17198.390919971356,
+      "k6_status": {
+        "200": 13715.9501055176,
+        "0": 1829.0877441250361,
+        "404": 1653.353070328721
+      },
+      "k6_fallas_por_tipo": {
+        "conexion": 236.71723171530653,
+        "timeout": 1390.524264791326
+      },
+      "k6_p95_max_s": 10.0020464215,
+      "k6_max_s": 10.00547513,
+      "cpu_pct_limite_avg": 62.40921776911849,
+      "cpu_pct_limite_max": 96.68712386975642,
+      "throttling_max": 0.9933110367892977,
+      "inflight_max": 136.0,
+      "reinicios": 6.1499999999999995,
+      "replicas_disponibles_min": 0.0,
+      "sonda_exito": 0.13043478260869565,
+      "burn_http_5xx_5m_max": 0.0,
+      "burn_http_5xx_1h_max": 0.0,
+      "burn_probe_5m_max": 190.0,
+      "burn_probe_1h_max": 45.977011494252885,
+      "disp_app": 1.0,
+      "k6_fallidas": 1829.0877441250361,
+      "k6_404": 1653.353070328721,
+      "disp_k6": 0.8936477399172827,
+      "presupuesto_consumido_pct_app": 0.0,
+      "presupuesto_consumido_pct_sonda": 2.2611379495437465,
+      "presupuesto_consumido_pct_k6": 0.2765487009866953,
+      "calidad_intent_correctorder_status": {
+        "tasa": 0.8139064475347664,
+        "respuestas_200": 3955
+      },
+      "calidad_intent_correctescalation": {
+        "tasa": 0.6866764275256223,
+        "respuestas_200": 1366
+      },
+      "calidad_intent_correctfaq": {
+        "tasa": 1.0,
+        "respuestas_200": 1488
+      },
+      "calidad_escalation_missed": {
+        "tasa": 0.31332357247437775,
+        "respuestas_200": 1366
+      },
+      "intenciones_app": {
+        "1.1.0/greeting": 0.0,
+        "1.1.0/faq": 803.2054133573224,
+        "1.1.0/order_status": 1291.570929887648,
+        "1.1.0/escalation": 333.5432570345414,
+        "1.1.0/unknown": 463.42770292026626,
+        "1.0.1/greeting": 0.0,
+        "1.0.1/faq": 618.5028000000001,
+        "1.0.1/order_status": 1575.8708000000001,
+        "1.0.1/escalation": 544.4343333333334,
+        "1.0.1/unknown": 0.0
+      },
+      "escalamientos_app": {
+        "1.1.0": 333.5432570345414,
+        "1.0.1": 544.4343333333334
+      }
+    },
+    "exposicion_v1.1.0": {
+      "ventana": "exposicion_v1.1.0",
+      "desde": "14:06:37",
+      "hasta": "14:14:48",
+      "duracion_s": 491,
+      "app_solicitudes": 12500.117576780596,
+      "app_5xx": 0.0,
+      "app_499": 0.0,
+      "app_p50_s": 1.0408488679280616,
+      "app_p95_s": 6.303017024334336,
+      "app_p99_s": 9.260603404866869,
+      "app_p95_1m_max_s": 9.532377049180328,
+      "k6_solicitudes": 17735.87451770514,
+      "k6_status": {
+        "200": 14663.328282587243,
+        "0": 1788.110009406049,
+        "404": 1284.4362257118473
+      },
+      "k6_fallas_por_tipo": {
+        "conexion": 237.3674782679439,
+        "timeout": 1356.3586388739272
+      },
+      "k6_p95_max_s": 10.0020464215,
+      "k6_max_s": 10.00547513,
+      "cpu_pct_limite_avg": 65.28555144463863,
+      "cpu_pct_limite_max": 96.68712386975642,
+      "throttling_max": 0.9933110367892977,
+      "inflight_max": 136.0,
+      "reinicios": 6.033062568880352,
+      "replicas_disponibles_min": 0.0,
+      "sonda_exito": 0.375,
+      "burn_http_5xx_5m_max": 0.0,
+      "burn_http_5xx_1h_max": 0.0,
+      "burn_probe_5m_max": 190.0,
+      "burn_probe_1h_max": 44.705882352941174,
+      "disp_app": 1.0,
+      "k6_fallidas": 1788.110009406049,
+      "k6_404": 1284.4362257118473,
+      "disp_k6": 0.8991811761173074,
+      "presupuesto_consumido_pct_app": 0.0,
+      "presupuesto_consumido_pct_sonda": 2.3678626543209877,
+      "presupuesto_consumido_pct_k6": 0.38196020467902825,
+      "calidad_intent_correctorder_status": {
+        "tasa": 0.7092318875696632,
+        "respuestas_200": 4127
+      },
+      "calidad_intent_correctescalation": {
+        "tasa": 0.515129151291513,
+        "respuestas_200": 1355
+      },
+      "calidad_intent_correctfaq": {
+        "tasa": 1.0,
+        "respuestas_200": 1523
+      },
+      "calidad_escalation_missed": {
+        "tasa": 0.48487084870848707,
+        "respuestas_200": 1355
+      },
+      "intenciones_app": {
+        "1.1.0/greeting": 0.0,
+        "1.1.0/faq": 1707.3333333333335,
+        "1.1.0/order_status": 2605.126313318741,
+        "1.1.0/escalation": 627.6666666666667,
+        "1.1.0/unknown": 823.5
+      },
+      "escalamientos_app": {
+        "1.1.0": 627.6666666666667
+      }
+    },
+    "post_recuperacion_pico": {
+      "ventana": "post_recuperacion_pico",
+      "desde": "14:15:08",
+      "hasta": "14:26:01",
+      "duracion_s": 653,
+      "app_solicitudes": 119377.81763636795,
+      "app_5xx": 0.0,
+      "app_499": 0.0,
+      "app_p50_s": 0.09919403548508873,
+      "app_p95_s": 0.9314242256637166,
+      "app_p99_s": 2.2975053369929848,
+      "app_p95_1m_max_s": 2.435128805620608,
+      "k6_solicitudes": 127979.96760606991,
+      "k6_status": {
+        "200": 127833.78317334315,
+        "404": 146.18443272677146
+      },
+      "k6_fallas_por_tipo": {},
+      "k6_p95_max_s": 10.0014541009,
+      "k6_max_s": 10.00547513,
+      "cpu_pct_limite_avg": 87.11856449928307,
+      "cpu_pct_limite_max": 100.03203804897782,
+      "throttling_max": 1.0,
+      "inflight_max": 115.0,
+      "reinicios": 0.0,
+      "replicas_disponibles_min": 1.0,
+      "sonda_exito": 1.0,
+      "burn_http_5xx_5m_max": 0.0,
+      "burn_http_5xx_1h_max": 0.0,
+      "burn_probe_5m_max": 180.0,
+      "burn_probe_1h_max": 45.977011494252885,
+      "disp_app": 1.0,
+      "k6_fallidas": 0,
+      "k6_404": 146.18443272677146,
+      "disp_k6": 1.0,
+      "presupuesto_consumido_pct_app": 0.0,
+      "presupuesto_consumido_pct_sonda": 0.0,
+      "presupuesto_consumido_pct_k6": 0.0,
+      "calidad_intent_correctorder_status": {
+        "tasa": 1.0,
+        "respuestas_200": 33950
+      },
+      "calidad_intent_correctescalation": {
+        "tasa": 1.0,
+        "respuestas_200": 11914
+      },
+      "calidad_intent_correctfaq": {
+        "tasa": 1.0,
+        "respuestas_200": 13499
+      },
+      "calidad_escalation_missed": {
+        "tasa": 0.0,
+        "respuestas_200": 11914
+      },
+      "intenciones_app": {
+        "1.0.1/greeting": 0.0,
+        "1.0.1/faq": 13414.379250958325,
+        "1.0.1/order_status": 33756.72256569392,
+        "1.0.1/escalation": 11867.921683161245,
+        "1.0.1/unknown": 0.0
+      },
+      "escalamientos_app": {
+        "1.0.1": 11867.921683161245
+      }
+    },
+    "recaida_capacidad_v1.0.1": {
+      "ventana": "recaida_capacidad_v1.0.1",
+      "desde": "14:19:38",
+      "hasta": "14:27:08",
+      "duracion_s": 450,
+      "app_solicitudes": 57279.17866855479,
+      "app_5xx": 0.0,
+      "app_499": 0.0,
+      "app_p50_s": 0.4344571349938076,
+      "app_p95_s": 1.5273936170212734,
+      "app_p99_s": 2.705478723404255,
+      "app_p95_1m_max_s": 2.5620370370370367,
+      "k6_solicitudes": 61780.837009133495,
+      "k6_status": {
+        "200": 61780.837009133495
+      },
+      "k6_fallas_por_tipo": {},
+      "k6_p95_max_s": 10.0014541009,
+      "k6_max_s": 10.00547513,
+      "cpu_pct_limite_avg": 98.62447404132243,
+      "cpu_pct_limite_max": 100.03203804897782,
+      "throttling_max": 1.0,
+      "inflight_max": 115.0,
+      "reinicios": 0.0,
+      "replicas_disponibles_min": 1.0,
+      "sonda_exito": 1.0,
+      "burn_http_5xx_5m_max": 0.0,
+      "burn_http_5xx_1h_max": 0.0,
+      "burn_probe_5m_max": 10.000000000000009,
+      "burn_probe_1h_max": 38.095238095238095,
+      "disp_app": 1.0,
+      "k6_fallidas": 0,
+      "k6_404": 0,
+      "disp_k6": 1.0,
+      "presupuesto_consumido_pct_app": 0.0,
+      "presupuesto_consumido_pct_sonda": 0.0,
+      "presupuesto_consumido_pct_k6": 0.0,
+      "calidad_intent_correctorder_status": {
+        "tasa": 1.0,
+        "respuestas_200": 16345
+      },
+      "calidad_intent_correctescalation": {
+        "tasa": 1.0,
+        "respuestas_200": 5738
+      },
+      "calidad_intent_correctfaq": {
+        "tasa": 1.0,
+        "respuestas_200": 6584
+      },
+      "calidad_escalation_missed": {
+        "tasa": -1.9812972764310915e-17,
+        "respuestas_200": 5738
+      },
+      "intenciones_app": {
+        "1.0.1/greeting": 0.0,
+        "1.0.1/faq": 6423.088682554754,
+        "1.0.1/order_status": 16006.514927551892,
+        "1.0.1/escalation": 5675.159367449731,
+        "1.0.1/unknown": 0.0
+      },
+      "escalamientos_app": {
+        "1.0.1": 5675.159367449731
+      }
+    },
+    "estable_v1.0.1_pico": {
+      "ventana": "estable_v1.0.1_pico",
+      "desde": "14:15:08",
+      "hasta": "14:19:38",
+      "duracion_s": 270,
+      "app_solicitudes": 67231.06304214837,
+      "app_5xx": 0.0,
+      "app_499": 0.0,
+      "app_p50_s": 0.00807993790242537,
+      "app_p95_s": 0.290199227239797,
+      "app_p99_s": 0.49925583566760046,
+      "app_p95_1m_max_s": 0.4880988274706867,
+      "k6_solicitudes": 72192.0771773234,
+      "k6_status": {
+        "200": 72045.89274459664,
+        "404": 146.18443272677146
+      },
+      "k6_fallas_por_tipo": {},
+      "k6_p95_max_s": 10.0014541009,
+      "k6_max_s": 10.00547513,
+      "cpu_pct_limite_avg": 70.3678366438513,
+      "cpu_pct_limite_max": 96.28336094133775,
+      "throttling_max": 0.8761904761904763,
+      "inflight_max": 46.0,
+      "reinicios": 0.0,
+      "replicas_disponibles_min": 1.0,
+      "sonda_exito": 1.0,
+      "burn_http_5xx_5m_max": 0.0,
+      "burn_http_5xx_1h_max": 0.0,
+      "burn_probe_5m_max": 180.0,
+      "burn_probe_1h_max": 45.977011494252885,
+      "disp_app": 1.0,
+      "k6_fallidas": 0,
+      "k6_404": 146.18443272677146,
+      "disp_k6": 1.0,
+      "presupuesto_consumido_pct_app": 0.0,
+      "presupuesto_consumido_pct_sonda": 0.0,
+      "presupuesto_consumido_pct_k6": 0.0,
+      "calidad_intent_correctorder_status": {
+        "tasa": 1.0,
+        "respuestas_200": 19314
+      },
+      "calidad_intent_correctescalation": {
+        "tasa": 1.0,
+        "respuestas_200": 6733
+      },
+      "calidad_intent_correctfaq": {
+        "tasa": 1.0,
+        "respuestas_200": 7638
+      },
+      "calidad_escalation_missed": {
+        "tasa": 1.688501971210694e-17,
+        "respuestas_200": 6733
+      },
+      "intenciones_app": {
+        "1.0.1/greeting": 0.0,
+        "1.0.1/faq": 7569.410675910967,
+        "1.0.1/order_status": 19151.699581183042,
+        "1.0.1/escalation": 6680.0128625433335,
+        "1.0.1/unknown": 0.0
+      },
+      "escalamientos_app": {
+        "1.0.1": 6680.0128625433335
+      }
+    },
+    "post_recuperacion_normal": {
+      "ventana": "post_recuperacion_normal",
+      "desde": "14:27:01",
+      "hasta": "14:33:03",
+      "duracion_s": 362,
+      "app_solicitudes": 12768.520853441854,
+      "app_5xx": 0.0,
+      "app_499": 0.0,
+      "app_p50_s": 0.006683326010544817,
+      "app_p95_s": 0.18651187904967612,
+      "app_p99_s": 0.2916436285097195,
+      "app_p95_1m_max_s": 0.7898280802292263,
+      "k6_solicitudes": 13611.168708403718,
+      "k6_status": {
+        "200": 13611.168708403718
+      },
+      "k6_fallas_por_tipo": {},
+      "k6_p95_max_s": 2.7842499056,
+      "k6_max_s": 9.977462129,
+      "cpu_pct_limite_avg": 48.22444916388314,
+      "cpu_pct_limite_max": 80.1876671102468,
+      "throttling_max": 0.6789366053169734,
+      "inflight_max": 10.0,
+      "reinicios": 0.0,
+      "replicas_disponibles_min": 1.0,
+      "sonda_exito": 1.0,
+      "burn_http_5xx_5m_max": 0.0,
+      "burn_http_5xx_1h_max": 0.0,
+      "burn_probe_5m_max": 0.0,
+      "burn_probe_1h_max": 29.629629629629626,
+      "disp_app": 1.0,
+      "k6_fallidas": 0,
+      "k6_404": 0,
+      "disp_k6": 1.0,
+      "presupuesto_consumido_pct_app": 0.0,
+      "presupuesto_consumido_pct_sonda": 0.0,
+      "presupuesto_consumido_pct_k6": 0.0,
+      "calidad_intent_correctorder_status": {
+        "tasa": 1.0,
+        "respuestas_200": 3677
+      },
+      "calidad_intent_correctescalation": {
+        "tasa": 1.0,
+        "respuestas_200": 1224
+      },
+      "calidad_intent_correctfaq": {
+        "tasa": 1.0,
+        "respuestas_200": 1487
+      },
+      "calidad_escalation_missed": {
+        "tasa": 0.0,
+        "respuestas_200": 1224
+      },
+      "intenciones_app": {
+        "1.0.1/greeting": 0.0,
+        "1.0.1/faq": 1479.4653959530785,
+        "1.0.1/order_status": 3657.7421065903773,
+        "1.0.1/escalation": 1198.2620440981673,
+        "1.0.1/unknown": 0.0
+      },
+      "escalamientos_app": {
+        "1.0.1": 1198.2620440981673
+      }
+    },
+    "k6_completo": {
+      "ventana": "k6_completo",
+      "desde": "14:01:01",
+      "hasta": "14:33:33",
+      "duracion_s": 1952,
+      "app_solicitudes": 170089.78565534882,
+      "app_5xx": 0.0,
+      "app_499": 0.0,
+      "app_p50_s": 0.0420405517724336,
+      "app_p95_s": 1.370111919001462,
+      "app_p99_s": 2.883671006215948,
+      "app_p95_1m_max_s": 9.532377049180328,
+      "k6_solicitudes": 184710.59591156026,
+      "k6_status": {
+        "200": 180832.5017272556,
+        "0": 1824.1319493565184,
+        "404": 2053.96223494815
+      },
+      "k6_fallas_por_tipo": {
+        "conexion": 241.15416666666667,
+        "timeout": 1384.4987228607918
+      },
+      "k6_p95_max_s": 10.0020464215,
+      "k6_max_s": 10.00547513,
+      "cpu_pct_limite_avg": 61.62483587080427,
+      "cpu_pct_limite_max": 100.03203804897782,
+      "throttling_max": 1.0,
+      "inflight_max": 136.0,
+      "reinicios": 6.09375,
+      "replicas_disponibles_min": 0.0,
+      "sonda_exito": 0.8461538461538461,
+      "burn_http_5xx_5m_max": 0.0,
+      "burn_http_5xx_1h_max": 0.0,
+      "burn_probe_5m_max": 190.0,
+      "burn_probe_1h_max": 45.977011494252885,
+      "disp_app": 1.0,
+      "k6_fallidas": 1824.1319493565184,
+      "k6_404": 2053.96223494815,
+      "disp_k6": 0.9901243784074525,
+      "presupuesto_consumido_pct_app": 0.0,
+      "presupuesto_consumido_pct_sonda": 2.3171889838556505,
+      "presupuesto_consumido_pct_k6": 0.1487439301593576,
+      "calidad_intent_correctorder_status": {
+        "tasa": 0.9751953367233039,
+        "respuestas_200": 48378
+      },
+      "calidad_intent_correctescalation": {
+        "tasa": 0.9608718956583884,
+        "respuestas_200": 16791
+      },
+      "calidad_intent_correctfaq": {
+        "tasa": 1.0,
+        "respuestas_200": 19192
+      },
+      "calidad_escalation_missed": {
+        "tasa": 0.039128104341611576,
+        "respuestas_200": 16791
+      },
+      "intenciones_app": {
+        "1.0.1/greeting": 0.0,
+        "1.0.1/faq": 17804.343675300195,
+        "1.0.1/order_status": 44638.014633923915,
+        "1.0.1/escalation": 15564.97648091674,
+        "1.0.1/unknown": 0.0,
+        "1.1.0/greeting": 0.0,
+        "1.1.0/faq": 1707.3333333333335,
+        "1.1.0/order_status": 2606.25,
+        "1.1.0/escalation": 627.6666666666667,
+        "1.1.0/unknown": 823.5
+      },
+      "escalamientos_app": {
+        "1.0.1": 15564.97648091674,
+        "1.1.0": 627.6666666666667
+      }
+    }
+  }
+}

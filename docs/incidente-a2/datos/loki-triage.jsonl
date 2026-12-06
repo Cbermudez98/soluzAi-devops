@@ -1,0 +1,40 @@
+{"ts": "2026-12-06T19:10:40.381+00:00", "level": "warning", "logger": "soporteia.access", "msg": "request", "handler": "/api/v1/orders/{order_id}", "method": "GET", "status": 404, "duration_ms": 1007.25}
+
+{"ts": "2026-12-06T19:10:40.041+00:00", "level": "warning", "logger": "soporteia.access", "msg": "request", "handler": "/api/v1/conversations/{conversation_id}", "method": "GET", "status": 404, "duration_ms": 1028.73}
+
+{"ts": "2026-12-06T19:10:40.356+00:00", "level": "warning", "logger": "soporteia.access", "msg": "request", "handler": "/api/v1/conversations/{conversation_id}", "method": "GET", "status": 404, "duration_ms": 1112.0}
+
+{"ts": "2026-12-06T19:10:40.975+00:00", "level": "warning", "logger": "soporteia.access", "msg": "request", "handler": "/api/v1/orders/{order_id}", "method": "GET", "status": 404, "duration_ms": 1113.57}
+
+{"ts": "2026-12-06T19:10:40.783+00:00", "level": "warning", "logger": "soporteia.access", "msg": "request", "handler": "/api/v1/orders/{order_id}", "method": "GET", "status": 404, "duration_ms": 1115.92}
+
+{"ts": "2026-12-06T19:10:41.544+00:00", "level": "warning", "logger": "soporteia.access", "msg": "request", "handler": "/api/v1/orders/{order_id}", "method": "GET", "status": 404, "duration_ms": 1187.53}
+
+{"ts": "2026-12-06T19:10:39.861+00:00", "level": "warning", "logger": "soporteia.access", "msg": "request", "handler": "/api/v1/orders/{order_id}", "method": "GET", "status": 404, "duration_ms": 1217.77}
+
+{"ts": "2026-12-06T19:10:39.874+00:00", "level": "warning", "logger": "soporteia.access", "msg": "request", "handler": "/api/v1/conversations/{conversation_id}", "method": "GET", "status": 404, "duration_ms": 1229.99}
+
+{"ts": "2026-12-06T19:10:40.635+00:00", "level": "warning", "logger": "soporteia.access", "msg": "request", "handler": "/api/v1/orders/{order_id}", "method": "GET", "status": 404, "duration_ms": 1254.45}
+
+{"ts": "2026-12-06T19:10:40.956+00:00", "level": "warning", "logger": "soporteia.access", "msg": "request", "handler": "/api/v1/orders/{order_id}", "method": "GET", "status": 404, "duration_ms": 1289.06}
+
+{"ts": "2026-12-06T19:10:39.241+00:00", "level": "warning", "logger": "soporteia.access", "msg": "request", "handler": "/api/v1/orders/{order_id}", "method": "GET", "status": 404, "duration_ms": 1387.39}
+
+{"ts": "2026-12-06T19:10:40.042+00:00", "level": "warning", "logger": "soporteia.access", "msg": "request", "handler": "/api/v1/conversations/{conversation_id}", "method": "GET", "status": 404, "duration_ms": 1389.81}
+
+{"ts": "2026-12-06T19:10:39.680+00:00", "level": "warning", "logger": "soporteia.access", "msg": "request", "handler": "/api/v1/conversations/{conversation_id}", "method": "GET", "status": 404, "duration_ms": 1432.77}
+
+{"ts": "2026-12-06T19:10:39.012+00:00", "level": "warning", "logger": "soporteia.access", "msg": "request", "handler": "/api/v1/orders/{order_id}", "method": "GET", "status": 404, "duration_ms": 1437.17}
+
+{"ts": "2026-12-06T19:10:39.544+00:00", "level": "warning", "logger": "soporteia.access", "msg": "request", "handler": "/api/v1/orders/{order_id}", "method": "GET", "status": 404, "duration_ms": 1466.75}
+
+{"ts": "2026-12-06T19:10:39.666+00:00", "level": "warning", "logger": "soporteia.access", "msg": "request", "handler": "/api/v1/conversations/{conversation_id}", "method": "GET", "status": 404, "duration_ms": 1514.35}
+
+{"ts": "2026-12-06T19:10:39.680+00:00", "level": "warning", "logger": "soporteia.access", "msg": "request", "handler": "/api/v1/conversations/{conversation_id}", "method": "GET", "status": 404, "duration_ms": 1527.87}
+
+{"ts": "2026-12-06T19:10:37.854+00:00", "level": "warning", "logger": "soporteia.access", "msg": "request", "handler": "/api/v1/orders/{order_id}", "method": "GET", "status": 404, "duration_ms": 913.22}
+
+{"ts": "2026-12-06T19:10:40.073+00:00", "level": "warning", "logger": "soporteia.access", "msg": "request", "handler": "/api/v1/conversations/{conversation_id}", "method": "GET", "status": 404, "duration_ms": 917.51}
+
+{"ts": "2026-12-06T19:10:38.448+00:00", "level": "warning", "logger": "soporteia.access", "msg": "request", "handler": "/api/v1/conversations/{conversation_id}", "method": "GET", "status": 404, "duration_ms": 998.02}
+
