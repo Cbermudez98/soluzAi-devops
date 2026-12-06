@@ -2,6 +2,7 @@ import time
 
 from app.controllers.store_controller import StoreController
 from app.core.exceptions import AppError, NotFoundError
+from app.core.metrics import record_agent_reply
 from app.models.entities import Conversation, Message, Role
 from app.models.repositories import ConversationRepository, OrderRepository
 from app.schemas.chat import ChatRequest, ChatResponse
@@ -30,6 +31,8 @@ class ChatController:
             request.message,
             find_order=lambda code: self.orders.get_by_code(request.store_id, code),
         )
+
+        record_agent_reply(reply.intent, reply.escalate)
 
         conversation.messages.append(Message(Role.USER, request.message))
         conversation.messages.append(Message(Role.AGENT, reply.text, reply.intent))

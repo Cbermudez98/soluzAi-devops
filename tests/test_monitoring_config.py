@@ -44,7 +44,16 @@ def test_dashboard_uses_the_provisioned_datasources(dashboard):
 
 def test_dashboard_covers_every_golden_signal_row(dashboard):
     rows = [p["title"] for p in dashboard["panels"] if p["type"] == "row"]
-    for signal in ("Resumen SLO", "Tráfico", "Latencia", "Errores", "Saturación", "Infra", "Logs"):
+    for signal in (
+        "Resumen SLO",
+        "Tráfico",
+        "Latencia",
+        "Errores",
+        "Saturación",
+        "Infra",
+        "Logs",
+        "Calidad del agente",
+    ):
         assert any(r.startswith(signal) for r in rows), signal
 
 
