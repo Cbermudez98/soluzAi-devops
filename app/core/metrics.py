@@ -36,6 +36,11 @@ IN_PROGRESS = Gauge(
 )
 
 
+def is_error(status: str) -> bool:
+    """4xx y 5xx: no exponen la ruta cruda como etiqueta y siempre se registran en el log."""
+    return int(status) >= 400
+
+
 def route_template(scope: Scope, status: str) -> str:
     """Plantilla de la ruta que atendió la solicitud, p. ej. `/api/v1/orders/{order_id}`.
 
@@ -49,7 +54,7 @@ def route_template(scope: Scope, status: str) -> str:
     if route is None:
         path = scope["path"]
         static = {getattr(r, "path", None) for r in getattr(scope.get("app"), "routes", ())}
-        return path if int(status) < 400 and path in static and "{" not in path else UNMATCHED
+        return UNMATCHED if is_error(status) or path not in static else path
     path = scope["path"]
     for index, char in enumerate(path):
         if char == "/" and route.path_regex.match(path[index:]):
@@ -67,7 +72,7 @@ class PrometheusMiddleware:
             return
 
         method = scope["method"]
-        status: str | None = None  # None = todavía no se envió respuesta
+        status: str | None = None  # None = todavía no se envió respuesta  # pragma: no mutate
 
         async def send_wrapper(message: Message) -> None:
             nonlocal status
@@ -91,5 +96,5 @@ class PrometheusMiddleware:
             LATENCY.labels(handler, method, status).observe(duration)
             REQUESTS.labels(handler, method, status).inc()
             in_progress.dec()
-            if not (scope["path"] in settings.access_log_skip and int(status) < 400):
+            if is_error(status) or scope["path"] not in settings.access_log_skip:
                 log_request(handler, method, status, duration)

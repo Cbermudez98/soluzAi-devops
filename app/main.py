@@ -24,9 +24,6 @@ def create_app() -> FastAPI:
         description=DESCRIPTION,
         version=settings.app_version,
         openapi_tags=TAGS_METADATA,
-        docs_url="/docs",
-        redoc_url="/redoc",
-        openapi_url="/openapi.json",
         swagger_ui_parameters={"displayRequestDuration": True, "tryItOutEnabled": True},
         lifespan=lifespan,
     )

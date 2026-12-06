@@ -30,3 +30,6 @@ Thumbs.db
 # Reportes de pruebas
 reports/
 coverage.xml
+
+# Mutation testing (mutmut)
+mutants/

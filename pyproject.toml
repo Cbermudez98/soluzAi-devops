@@ -7,3 +7,9 @@ select = ["E", "F", "I", "B", "UP"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+
+[tool.mutmut]
+source_paths = ["app/"]
+tests_dir = ["tests/"]
+# Las pruebas de configuración leen el stack de monitoreo y los manifiestos de Kubernetes.
+also_copy = ["monitoring/", "k8s/"]

@@ -46,3 +46,12 @@ def test_update_order_invalid_status(client):
 
 def test_get_missing_order(client):
     assert client.get("/api/v1/orders/no-existe").status_code == 404
+
+
+def test_order_errors_explain_what_failed(client):
+    client.post("/api/v1/stores/tienda-demo/orders", json=NEW_ORDER)
+    duplicate = client.post("/api/v1/stores/tienda-demo/orders", json=NEW_ORDER)
+    assert duplicate.json()["detail"] == f"El pedido '{NEW_ORDER['code']}' ya existe en la tienda"
+
+    missing = client.get("/api/v1/orders/no-existe")
+    assert missing.json()["detail"] == "Pedido 'no-existe' no encontrado"
