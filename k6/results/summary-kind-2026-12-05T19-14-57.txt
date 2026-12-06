@@ -1,0 +1,564 @@
+
+         /\      Grafana   /‾‾/  
+    /\  /  \     |\  __   /  /   
+   /  \/    \    | |/ /  /   ‾‾\ 
+  /          \   |   (  |  (‾)  |
+ / __________ \  |_|\_\  \_____/ 
+
+
+     execution: local
+        script: /scripts/load-test.js
+        output: -
+
+     scenarios: (100.00%) 1 scenario, 10 max VUs, 6m10s max duration (incl. graceful stop):
+              * soporte: Up to 10 looping VUs for 6m0s over 3 stages (gracefulRampDown: 10s, gracefulStop: 30s)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+time="2026-12-06T00:16:27Z" level=warning msg="Request Failed" error="Get \"http://soporteia-api.soporteia.svc/api/v1/orders/ef927e6b7a37412a95555c340ff83efd\": dial tcp 10.96.23.205:80: connect: connection refused"
+time="2026-12-06T00:16:27Z" level=warning msg="Request Failed" error="Post \"http://soporteia-api.soporteia.svc/api/v1/chat\": dial tcp 10.96.23.205:80: connect: connection refused"
+time="2026-12-06T00:16:27Z" level=warning msg="Request Failed" error="Get \"http://soporteia-api.soporteia.svc/api/v1/stores\": dial tcp 10.96.23.205:80: connect: connection refused"
+time="2026-12-06T00:16:27Z" level=warning msg="Request Failed" error="Post \"http://soporteia-api.soporteia.svc/api/v1/chat\": dial tcp 10.96.23.205:80: connect: connection refused"
+time="2026-12-06T00:16:27Z" level=warning msg="Request Failed" error="Post \"http://soporteia-api.soporteia.svc/api/v1/chat\": dial tcp 10.96.23.205:80: connect: connection refused"
+time="2026-12-06T00:16:27Z" level=warning msg="Request Failed" error="Get \"http://soporteia-api.soporteia.svc/api/v1/orders/no-existe\": dial tcp 10.96.23.205:80: connect: connection refused"
+time="2026-12-06T00:16:27Z" level=warning msg="Request Failed" error="Post \"http://soporteia-api.soporteia.svc/api/v1/chat\": dial tcp 10.96.23.205:80: connect: connection refused"
+time="2026-12-06T00:16:27Z" level=warning msg="Request Failed" error="Post \"http://soporteia-api.soporteia.svc/api/v1/chat\": dial tcp 10.96.23.205:80: connect: connection refused"
+time="2026-12-06T00:16:27Z" level=warning msg="Request Failed" error="Post \"http://soporteia-api.soporteia.svc/api/v1/chat\": dial tcp 10.96.23.205:80: connect: connection refused"
+time="2026-12-06T00:16:27Z" level=warning msg="Request Failed" error="Post \"http://soporteia-api.soporteia.svc/api/v1/chat\": dial tcp 10.96.23.205:80: connect: connection refused"
+
+time="2026-12-06T00:16:28Z" level=warning msg="Request Failed" error="Get \"http://soporteia-api.soporteia.svc/api/v1/stores\": dial tcp 10.96.23.205:80: connect: connection refused"
+time="2026-12-06T00:16:28Z" level=warning msg="Request Failed" error="Get \"http://soporteia-api.soporteia.svc/api/v1/stores\": dial tcp 10.96.23.205:80: connect: connection refused"
+time="2026-12-06T00:16:28Z" level=warning msg="Request Failed" error="Get \"http://soporteia-api.soporteia.svc/api/v1/orders/c7c06bf41a6847debc70cbe6219b3dc3\": dial tcp 10.96.23.205:80: connect: connection refused"
+time="2026-12-06T00:16:29Z" level=warning msg="Request Failed" error="Post \"http://soporteia-api.soporteia.svc/api/v1/chat\": dial tcp 10.96.23.205:80: connect: connection refused"
+time="2026-12-06T00:16:29Z" level=warning msg="Request Failed" error="Get \"http://soporteia-api.soporteia.svc/api/v1/orders/2f00a495312041e9929bf1b40194070f\": dial tcp 10.96.23.205:80: connect: connection refused"
+
+time="2026-12-06T00:16:29Z" level=warning msg="Request Failed" error="Post \"http://soporteia-api.soporteia.svc/api/v1/chat\": dial tcp 10.96.23.205:80: connect: connection refused"
+time="2026-12-06T00:16:29Z" level=warning msg="Request Failed" error="Get \"http://soporteia-api.soporteia.svc/api/v1/orders/ed939497a0594769ba7d1bb7811e423f\": dial tcp 10.96.23.205:80: connect: connection refused"
+
+time="2026-12-06T00:16:30Z" level=warning msg="Request Failed" error="Post \"http://soporteia-api.soporteia.svc/api/v1/chat\": dial tcp 10.96.23.205:80: connect: connection refused"
+
+time="2026-12-06T00:16:31Z" level=warning msg="Request Failed" error="Post \"http://soporteia-api.soporteia.svc/api/v1/chat\": dial tcp 10.96.23.205:80: connect: connection refused"
+
+time="2026-12-06T00:16:33Z" level=warning msg="Request Failed" error="Post \"http://soporteia-api.soporteia.svc/api/v1/chat\": dial tcp 10.96.23.205:80: connect: connection refused"
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+time="2026-12-06T00:16:58Z" level=warning msg="Request Failed" error="Get \"http://soporteia-api.soporteia.svc/api/v1/orders/cd8edcda41b24ef7956de562ac183403\": dial: i/o timeout"
+time="2026-12-06T00:16:58Z" level=warning msg="Request Failed" error="Post \"http://soporteia-api.soporteia.svc/api/v1/chat\": dial: i/o timeout"
+time="2026-12-06T00:16:58Z" level=warning msg="Request Failed" error="Get \"http://soporteia-api.soporteia.svc/health\": dial: i/o timeout"
+time="2026-12-06T00:16:58Z" level=warning msg="Request Failed" error="Post \"http://soporteia-api.soporteia.svc/api/v1/chat\": dial: i/o timeout"
+time="2026-12-06T00:16:58Z" level=warning msg="Request Failed" error="Post \"http://soporteia-api.soporteia.svc/api/v1/chat\": dial: i/o timeout"
+time="2026-12-06T00:16:58Z" level=warning msg="Request Failed" error="Post \"http://soporteia-api.soporteia.svc/api/v1/chat\": dial: i/o timeout"
+
+time="2026-12-06T00:16:58Z" level=warning msg="Request Failed" error="Get \"http://soporteia-api.soporteia.svc/api/v1/orders/2f00a495312041e9929bf1b40194070f\": dial: i/o timeout"
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+time="2026-12-06T00:17:28Z" level=warning msg="Request Failed" error="Get \"http://soporteia-api.soporteia.svc/health\": dial tcp 10.96.23.205:80: connect: connection refused"
+time="2026-12-06T00:17:28Z" level=warning msg="Request Failed" error="Post \"http://soporteia-api.soporteia.svc/api/v1/chat\": dial tcp 10.96.23.205:80: connect: connection refused"
+time="2026-12-06T00:17:28Z" level=warning msg="Request Failed" error="Get \"http://soporteia-api.soporteia.svc/api/v1/orders/f6151c38df264327b9dfc5e05f9ec474\": dial tcp 10.96.23.205:80: connect: connection refused"
+time="2026-12-06T00:17:28Z" level=warning msg="Request Failed" error="Post \"http://soporteia-api.soporteia.svc/api/v1/chat\": dial tcp 10.96.23.205:80: connect: connection refused"
+
+time="2026-12-06T00:17:28Z" level=warning msg="Request Failed" error="Get \"http://soporteia-api.soporteia.svc/api/v1/orders/2cde70800fa54138a433a831ce2f772a\": dial tcp 10.96.23.205:80: connect: connection refused"
+
+time="2026-12-06T00:17:29Z" level=warning msg="Request Failed" error="Get \"http://soporteia-api.soporteia.svc/api/v1/orders/130f7d10e64e47e39b0f8ab10e9ed157\": dial tcp 10.96.23.205:80: connect: connection refused"
+
+time="2026-12-06T00:17:30Z" level=warning msg="Request Failed" error="Get \"http://soporteia-api.soporteia.svc/api/v1/orders/f6151c38df264327b9dfc5e05f9ec474\": dial tcp 10.96.23.205:80: connect: connection refused"
+
+time="2026-12-06T00:17:31Z" level=warning msg="Request Failed" error="Get \"http://soporteia-api.soporteia.svc/api/v1/orders/2f00a495312041e9929bf1b40194070f\": dial tcp 10.96.23.205:80: connect: connection refused"
+time="2026-12-06T00:17:32Z" level=warning msg="Request Failed" error="Post \"http://soporteia-api.soporteia.svc/api/v1/chat\": dial tcp 10.96.23.205:80: connect: connection refused"
+
+time="2026-12-06T00:17:32Z" level=warning msg="Request Failed" error="Get \"http://soporteia-api.soporteia.svc/api/v1/orders/00fc1db947e246f08929711e9ab48e8e\": dial tcp 10.96.23.205:80: connect: connection refused"
+
+time="2026-12-06T00:17:33Z" level=warning msg="Request Failed" error="Get \"http://soporteia-api.soporteia.svc/api/v1/stores\": dial tcp 10.96.23.205:80: connect: connection refused"
+time="2026-12-06T00:17:34Z" level=warning msg="Request Failed" error="Get \"http://soporteia-api.soporteia.svc/api/v1/stores\": dial tcp 10.96.23.205:80: connect: connection refused"
+time="2026-12-06T00:17:34Z" level=warning msg="Request Failed" error="Post \"http://soporteia-api.soporteia.svc/api/v1/chat\": dial tcp 10.96.23.205:80: connect: connection refused"
+
+time="2026-12-06T00:17:34Z" level=warning msg="Request Failed" error="Get \"http://soporteia-api.soporteia.svc/api/v1/orders/00fc1db947e246f08929711e9ab48e8e\": dial tcp 10.96.23.205:80: connect: connection refused"
+
+time="2026-12-06T00:17:35Z" level=warning msg="Request Failed" error="Get \"http://soporteia-api.soporteia.svc/api/v1/stores\": dial tcp 10.96.23.205:80: connect: connection refused"
+
+time="2026-12-06T00:17:36Z" level=warning msg="Request Failed" error="Post \"http://soporteia-api.soporteia.svc/api/v1/chat\": dial tcp 10.96.23.205:80: connect: connection refused"
+
+time="2026-12-06T00:17:37Z" level=warning msg="Request Failed" error="Post \"http://soporteia-api.soporteia.svc/api/v1/chat\": dial tcp 10.96.23.205:80: connect: connection refused"
+time="2026-12-06T00:17:38Z" level=warning msg="Request Failed" error="Post \"http://soporteia-api.soporteia.svc/api/v1/chat\": dial tcp 10.96.23.205:80: connect: connection refused"
+
+time="2026-12-06T00:17:39Z" level=warning msg="Request Failed" error="Get \"http://soporteia-api.soporteia.svc/api/v1/stores\": dial tcp 10.96.23.205:80: connect: connection refused"
+time="2026-12-06T00:17:39Z" level=warning msg="Request Failed" error="Post \"http://soporteia-api.soporteia.svc/api/v1/chat\": dial tcp 10.96.23.205:80: connect: connection refused"
+
+time="2026-12-06T00:17:40Z" level=warning msg="Request Failed" error="Get \"http://soporteia-api.soporteia.svc/api/v1/orders/0612357941f34d6d806b059b8570927b\": dial tcp 10.96.23.205:80: connect: connection refused"
+
+
+time="2026-12-06T00:17:41Z" level=warning msg="Request Failed" error="Get \"http://soporteia-api.soporteia.svc/api/v1/orders/2f00a495312041e9929bf1b40194070f\": dial tcp 10.96.23.205:80: connect: connection refused"
+
+time="2026-12-06T00:17:42Z" level=warning msg="Request Failed" error="Get \"http://soporteia-api.soporteia.svc/api/v1/orders/950fea886e454070909937df30fca521\": dial tcp 10.96.23.205:80: connect: connection refused"
+time="2026-12-06T00:17:43Z" level=warning msg="Request Failed" error="Post \"http://soporteia-api.soporteia.svc/api/v1/chat\": dial tcp 10.96.23.205:80: connect: connection refused"
+
+
+time="2026-12-06T00:17:44Z" level=warning msg="Request Failed" error="Post \"http://soporteia-api.soporteia.svc/api/v1/chat\": dial tcp 10.96.23.205:80: connect: connection refused"
+time="2026-12-06T00:17:45Z" level=warning msg="Request Failed" error="Get \"http://soporteia-api.soporteia.svc/api/v1/orders/130f7d10e64e47e39b0f8ab10e9ed157\": dial tcp 10.96.23.205:80: connect: connection refused"
+
+time="2026-12-06T00:17:46Z" level=warning msg="Request Failed" error="Get \"http://soporteia-api.soporteia.svc/api/v1/orders/bbdd4bb1ab9143a9b259b12899e2198f\": dial tcp 10.96.23.205:80: connect: connection refused"
+
+time="2026-12-06T00:17:46Z" level=warning msg="Request Failed" error="Post \"http://soporteia-api.soporteia.svc/api/v1/chat\": dial tcp 10.96.23.205:80: connect: connection refused"
+
+
+time="2026-12-06T00:17:48Z" level=warning msg="Request Failed" error="Get \"http://soporteia-api.soporteia.svc/api/v1/orders/b769b80982a94e26ad90947e4eaa513f\": dial tcp 10.96.23.205:80: connect: connection refused"
+time="2026-12-06T00:17:48Z" level=warning msg="Request Failed" error="Get \"http://soporteia-api.soporteia.svc/api/v1/conversations?store_id=tienda-moda\": dial tcp 10.96.23.205:80: connect: connection refused"
+
+time="2026-12-06T00:17:50Z" level=warning msg="Request Failed" error="Get \"http://soporteia-api.soporteia.svc/api/v1/stores\": dial tcp 10.96.23.205:80: connect: connection refused"
+
+
+time="2026-12-06T00:17:51Z" level=warning msg="Request Failed" error="Post \"http://soporteia-api.soporteia.svc/api/v1/chat\": dial tcp 10.96.23.205:80: connect: connection refused"
+time="2026-12-06T00:17:52Z" level=warning msg="Request Failed" error="Post \"http://soporteia-api.soporteia.svc/api/v1/chat\": dial tcp 10.96.23.205:80: connect: connection refused"
+
+time="2026-12-06T00:17:52Z" level=warning msg="Request Failed" error="Post \"http://soporteia-api.soporteia.svc/api/v1/chat\": dial tcp 10.96.23.205:80: connect: connection refused"
+
+
+time="2026-12-06T00:17:54Z" level=warning msg="Request Failed" error="Post \"http://soporteia-api.soporteia.svc/api/v1/chat\": dial tcp 10.96.23.205:80: connect: connection refused"
+
+time="2026-12-06T00:17:55Z" level=warning msg="Request Failed" error="Post \"http://soporteia-api.soporteia.svc/api/v1/chat\": dial tcp 10.96.23.205:80: connect: connection refused"
+time="2026-12-06T00:17:56Z" level=warning msg="Request Failed" error="Get \"http://soporteia-api.soporteia.svc/health\": dial tcp 10.96.23.205:80: connect: connection refused"
+
+
+time="2026-12-06T00:17:57Z" level=warning msg="Request Failed" error="Get \"http://soporteia-api.soporteia.svc/api/v1/stores\": dial tcp 10.96.23.205:80: connect: connection refused"
+time="2026-12-06T00:17:58Z" level=warning msg="Request Failed" error="Get \"http://soporteia-api.soporteia.svc/api/v1/orders/no-existe\": dial tcp 10.96.23.205:80: connect: connection refused"
+time="2026-12-06T00:17:58Z" level=warning msg="Request Failed" error="Post \"http://soporteia-api.soporteia.svc/api/v1/chat\": dial: i/o timeout"
+time="2026-12-06T00:17:58Z" level=warning msg="Request Failed" error="Post \"http://soporteia-api.soporteia.svc/api/v1/chat\": dial: i/o timeout"
+time="2026-12-06T00:17:58Z" level=warning msg="Request Failed" error="Post \"http://soporteia-api.soporteia.svc/api/v1/chat\": dial: i/o timeout"
+time="2026-12-06T00:17:58Z" level=warning msg="Request Failed" error="Post \"http://soporteia-api.soporteia.svc/api/v1/chat\": dial: i/o timeout"
+
+time="2026-12-06T00:17:58Z" level=warning msg="Request Failed" error="Get \"http://soporteia-api.soporteia.svc/api/v1/conversations?store_id=tienda-demo\": dial: i/o timeout"
+time="2026-12-06T00:17:58Z" level=warning msg="Request Failed" error="Post \"http://soporteia-api.soporteia.svc/api/v1/chat\": dial: i/o timeout"
+time="2026-12-06T00:17:58Z" level=warning msg="Request Failed" error="Post \"http://soporteia-api.soporteia.svc/api/v1/chat\": dial: i/o timeout"
+time="2026-12-06T00:17:58Z" level=warning msg="Request Failed" error="Get \"http://soporteia-api.soporteia.svc/api/v1/orders/bbdd4bb1ab9143a9b259b12899e2198f\": dial: i/o timeout"
+time="2026-12-06T00:17:58Z" level=warning msg="Request Failed" error="Post \"http://soporteia-api.soporteia.svc/api/v1/chat\": dial: i/o timeout"
+time="2026-12-06T00:17:58Z" level=warning msg="Request Failed" error="Get \"http://soporteia-api.soporteia.svc/api/v1/orders/ef927e6b7a37412a95555c340ff83efd\": dial tcp 10.96.23.205:80: connect: connection refused"
+
+time="2026-12-06T00:18:00Z" level=warning msg="Request Failed" error="Get \"http://soporteia-api.soporteia.svc/api/v1/orders/2f00a495312041e9929bf1b40194070f\": dial tcp 10.96.23.205:80: connect: connection refused"
+
+time="2026-12-06T00:18:01Z" level=warning msg="Request Failed" error="Get \"http://soporteia-api.soporteia.svc/api/v1/conversations?store_id=tienda-moda\": dial tcp 10.96.23.205:80: connect: connection refused"
+
+time="2026-12-06T00:18:01Z" level=warning msg="Request Failed" error="Post \"http://soporteia-api.soporteia.svc/api/v1/chat\": dial tcp 10.96.23.205:80: connect: connection refused"
+
+time="2026-12-06T00:18:03Z" level=warning msg="Request Failed" error="Get \"http://soporteia-api.soporteia.svc/api/v1/orders/c7c06bf41a6847debc70cbe6219b3dc3\": dial tcp 10.96.23.205:80: connect: connection refused"
+
+time="2026-12-06T00:18:04Z" level=warning msg="Request Failed" error="Get \"http://soporteia-api.soporteia.svc/health\": dial tcp 10.96.23.205:80: connect: connection refused"
+
+time="2026-12-06T00:18:04Z" level=warning msg="Request Failed" error="Get \"http://soporteia-api.soporteia.svc/api/v1/orders/bbdd4bb1ab9143a9b259b12899e2198f\": dial tcp 10.96.23.205:80: connect: connection refused"
+
+time="2026-12-06T00:18:05Z" level=warning msg="Request Failed" error="Post \"http://soporteia-api.soporteia.svc/api/v1/chat\": dial tcp 10.96.23.205:80: connect: connection refused"
+
+time="2026-12-06T00:18:07Z" level=warning msg="Request Failed" error="Post \"http://soporteia-api.soporteia.svc/api/v1/chat\": dial tcp 10.96.23.205:80: connect: connection refused"
+
+time="2026-12-06T00:18:08Z" level=warning msg="Request Failed" error="Get \"http://soporteia-api.soporteia.svc/api/v1/orders/b769b80982a94e26ad90947e4eaa513f\": dial tcp 10.96.23.205:80: connect: connection refused"
+
+time="2026-12-06T00:18:08Z" level=warning msg="Request Failed" error="Post \"http://soporteia-api.soporteia.svc/api/v1/chat\": dial tcp 10.96.23.205:80: connect: connection refused"
+
+time="2026-12-06T00:18:09Z" level=warning msg="Request Failed" error="Post \"http://soporteia-api.soporteia.svc/api/v1/chat\": dial tcp 10.96.23.205:80: connect: connection refused"
+
+
+time="2026-12-06T00:18:11Z" level=warning msg="Request Failed" error="Get \"http://soporteia-api.soporteia.svc/api/v1/stores\": dial tcp 10.96.23.205:80: connect: connection refused"
+time="2026-12-06T00:18:12Z" level=warning msg="Request Failed" error="Post \"http://soporteia-api.soporteia.svc/api/v1/chat\": dial tcp 10.96.23.205:80: connect: connection refused"
+
+
+time="2026-12-06T00:18:13Z" level=warning msg="Request Failed" error="Get \"http://soporteia-api.soporteia.svc/api/v1/orders/9217ede18e4e4dca8e0037be0b9aa3f3\": dial tcp 10.96.23.205:80: connect: connection refused"
+time="2026-12-06T00:18:14Z" level=warning msg="Request Failed" error="Get \"http://soporteia-api.soporteia.svc/api/v1/stores\": dial tcp 10.96.23.205:80: connect: connection refused"
+
+
+time="2026-12-06T00:18:15Z" level=warning msg="Request Failed" error="Get \"http://soporteia-api.soporteia.svc/api/v1/stores\": dial tcp 10.96.23.205:80: connect: connection refused"
+time="2026-12-06T00:18:16Z" level=warning msg="Request Failed" error="Get \"http://soporteia-api.soporteia.svc/api/v1/stores\": dial tcp 10.96.23.205:80: connect: connection refused"
+
+
+time="2026-12-06T00:18:17Z" level=warning msg="Request Failed" error="Get \"http://soporteia-api.soporteia.svc/api/v1/orders/2ab984324c7141989f25b4d78faf9c5d\": dial tcp 10.96.23.205:80: connect: connection refused"
+time="2026-12-06T00:18:17Z" level=warning msg="Request Failed" error="Get \"http://soporteia-api.soporteia.svc/health\": dial tcp 10.96.23.205:80: connect: connection refused"
+
+time="2026-12-06T00:18:19Z" level=warning msg="Request Failed" error="Get \"http://soporteia-api.soporteia.svc/api/v1/conversations?store_id=tienda-moda\": dial tcp 10.96.23.205:80: connect: connection refused"
+
+time="2026-12-06T00:18:20Z" level=warning msg="Request Failed" error="Post \"http://soporteia-api.soporteia.svc/api/v1/chat\": dial tcp 10.96.23.205:80: connect: connection refused"
+
+time="2026-12-06T00:18:20Z" level=warning msg="Request Failed" error="Get \"http://soporteia-api.soporteia.svc/api/v1/orders/ef927e6b7a37412a95555c340ff83efd\": dial tcp 10.96.23.205:80: connect: connection refused"
+
+time="2026-12-06T00:18:21Z" level=warning msg="Request Failed" error="Post \"http://soporteia-api.soporteia.svc/api/v1/chat\": dial tcp 10.96.23.205:80: connect: connection refused"
+
+time="2026-12-06T00:18:22Z" level=warning msg="Request Failed" error="Get \"http://soporteia-api.soporteia.svc/api/v1/orders/2f00a495312041e9929bf1b40194070f\": dial tcp 10.96.23.205:80: connect: connection refused"
+
+time="2026-12-06T00:18:23Z" level=warning msg="Request Failed" error="Post \"http://soporteia-api.soporteia.svc/api/v1/chat\": dial tcp 10.96.23.205:80: connect: connection refused"
+
+
+time="2026-12-06T00:18:25Z" level=warning msg="Request Failed" error="Post \"http://soporteia-api.soporteia.svc/api/v1/chat\": dial tcp 10.96.23.205:80: connect: connection refused"
+time="2026-12-06T00:18:25Z" level=warning msg="Request Failed" error="Post \"http://soporteia-api.soporteia.svc/api/v1/chat\": dial tcp 10.96.23.205:80: connect: connection refused"
+
+
+time="2026-12-06T00:18:27Z" level=warning msg="Request Failed" error="Post \"http://soporteia-api.soporteia.svc/api/v1/chat\": dial tcp 10.96.23.205:80: connect: connection refused"
+time="2026-12-06T00:18:28Z" level=warning msg="Request Failed" error="Get \"http://soporteia-api.soporteia.svc/api/v1/orders/ef927e6b7a37412a95555c340ff83efd\": dial tcp 10.96.23.205:80: connect: connection refused"
+
+time="2026-12-06T00:18:29Z" level=warning msg="Request Failed" error="Post \"http://soporteia-api.soporteia.svc/api/v1/chat\": dial: i/o timeout"
+time="2026-12-06T00:18:29Z" level=warning msg="Request Failed" error="Get \"http://soporteia-api.soporteia.svc/api/v1/orders/b769b80982a94e26ad90947e4eaa513f\": dial: i/o timeout"
+
+time="2026-12-06T00:18:29Z" level=warning msg="Request Failed" error="Get \"http://soporteia-api.soporteia.svc/api/v1/orders/e896d2f13c194d7e9d33ca9b59a40cdc\": dial: i/o timeout"
+time="2026-12-06T00:18:29Z" level=warning msg="Request Failed" error="Get \"http://soporteia-api.soporteia.svc/api/v1/orders/no-existe\": dial: i/o timeout"
+time="2026-12-06T00:18:29Z" level=warning msg="Request Failed" error="Get \"http://soporteia-api.soporteia.svc/api/v1/orders/3c274e874fbe411c82d8c9972c1df66c\": dial: i/o timeout"
+time="2026-12-06T00:18:29Z" level=warning msg="Request Failed" error="Get \"http://soporteia-api.soporteia.svc/api/v1/stores\": dial tcp 10.96.23.205:80: connect: connection refused"
+time="2026-12-06T00:18:30Z" level=warning msg="Request Failed" error="Get \"http://soporteia-api.soporteia.svc/health\": dial tcp 10.96.23.205:80: connect: connection refused"
+
+time="2026-12-06T00:18:30Z" level=warning msg="Request Failed" error="Get \"http://soporteia-api.soporteia.svc/api/v1/conversations?store_id=tienda-moda\": dial: i/o timeout"
+time="2026-12-06T00:18:31Z" level=warning msg="Request Failed" error="Post \"http://soporteia-api.soporteia.svc/api/v1/chat\": dial tcp 10.96.23.205:80: connect: connection refused"
+
+time="2026-12-06T00:18:31Z" level=warning msg="Request Failed" error="Post \"http://soporteia-api.soporteia.svc/api/v1/chat\": dial tcp 10.96.23.205:80: connect: connection refused"
+
+time="2026-12-06T00:18:32Z" level=warning msg="Request Failed" error="Get \"http://soporteia-api.soporteia.svc/health\": dial tcp 10.96.23.205:80: connect: connection refused"
+
+time="2026-12-06T00:18:33Z" level=warning msg="Request Failed" error="Get \"http://soporteia-api.soporteia.svc/api/v1/orders/488f201630b94c63a9ac0360dbaaff14\": dial tcp 10.96.23.205:80: connect: connection refused"
+
+time="2026-12-06T00:18:34Z" level=warning msg="Request Failed" error="Get \"http://soporteia-api.soporteia.svc/health\": dial tcp 10.96.23.205:80: connect: connection refused"
+
+time="2026-12-06T00:18:35Z" level=warning msg="Request Failed" error="Post \"http://soporteia-api.soporteia.svc/api/v1/chat\": dial tcp 10.96.23.205:80: connect: connection refused"
+
+time="2026-12-06T00:18:36Z" level=warning msg="Request Failed" error="Get \"http://soporteia-api.soporteia.svc/api/v1/conversations?store_id=tienda-demo\": dial tcp 10.96.23.205:80: connect: connection refused"
+
+
+time="2026-12-06T00:18:38Z" level=warning msg="Request Failed" error="Get \"http://soporteia-api.soporteia.svc/api/v1/stores\": dial tcp 10.96.23.205:80: connect: connection refused"
+time="2026-12-06T00:18:39Z" level=warning msg="Request Failed" error="Get \"http://soporteia-api.soporteia.svc/api/v1/orders/130f7d10e64e47e39b0f8ab10e9ed157\": dial tcp 10.96.23.205:80: connect: connection refused"
+
+
+time="2026-12-06T00:18:40Z" level=warning msg="Request Failed" error="Get \"http://soporteia-api.soporteia.svc/api/v1/orders/2f00a495312041e9929bf1b40194070f\": dial tcp 10.96.23.205:80: connect: connection refused"
+
+time="2026-12-06T00:18:41Z" level=warning msg="Request Failed" error="Get \"http://soporteia-api.soporteia.svc/health\": dial tcp 10.96.23.205:80: connect: connection refused"
+time="2026-12-06T00:18:41Z" level=warning msg="Request Failed" error="Get \"http://soporteia-api.soporteia.svc/api/v1/stores\": dial tcp 10.96.23.205:80: connect: connection refused"
+
+time="2026-12-06T00:18:43Z" level=warning msg="Request Failed" error="Post \"http://soporteia-api.soporteia.svc/api/v1/chat\": dial tcp 10.96.23.205:80: connect: connection refused"
+
+
+time="2026-12-06T00:18:44Z" level=warning msg="Request Failed" error="Post \"http://soporteia-api.soporteia.svc/api/v1/chat\": dial tcp 10.96.23.205:80: connect: connection refused"
+
+time="2026-12-06T00:18:45Z" level=warning msg="Request Failed" error="Get \"http://soporteia-api.soporteia.svc/api/v1/orders/130f7d10e64e47e39b0f8ab10e9ed157\": dial tcp 10.96.23.205:80: connect: connection refused"
+
+time="2026-12-06T00:18:46Z" level=warning msg="Request Failed" error="Get \"http://soporteia-api.soporteia.svc/api/v1/stores\": dial tcp 10.96.23.205:80: connect: connection refused"
+time="2026-12-06T00:18:47Z" level=warning msg="Request Failed" error="Post \"http://soporteia-api.soporteia.svc/api/v1/chat\": dial tcp 10.96.23.205:80: connect: connection refused"
+
+time="2026-12-06T00:18:47Z" level=warning msg="Request Failed" error="Get \"http://soporteia-api.soporteia.svc/api/v1/orders/130f7d10e64e47e39b0f8ab10e9ed157\": dial tcp 10.96.23.205:80: connect: connection refused"
+
+time="2026-12-06T00:18:48Z" level=warning msg="Request Failed" error="Get \"http://soporteia-api.soporteia.svc/api/v1/orders/2cde70800fa54138a433a831ce2f772a\": dial tcp 10.96.23.205:80: connect: connection refused"
+
+
+
+time="2026-12-06T00:18:51Z" level=warning msg="Request Failed" error="Post \"http://soporteia-api.soporteia.svc/api/v1/chat\": dial: i/o timeout"
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+     █ soporte
+
+       ✗ conversaciones: 200
+        ↳  97% — ✓ 263 / ✗ 6
+       ✗ conversaciones: lista
+        ↳  97% — ✓ 263 / ✗ 6
+       ✗ chat pedido: 200
+        ↳  96% — ✓ 1019 / ✗ 40
+       ✗ chat pedido: intención order_status
+        ↳  96% — ✓ 1019 / ✗ 40
+       ✗ chat pedido: menciona el código
+        ↳  96% — ✓ 1019 / ✗ 40
+       ✓ chat FAQ: 200
+       ✓ chat FAQ: responde tiempos de envío
+       ✓ chat FAQ: misma conversación
+       ✓ historial: 200
+       ✓ historial: 4 mensajes
+       ✗ chat escalamiento: 200
+        ↳  96% — ✓ 379 / ✗ 12
+       ✗ chat escalamiento: escalado
+        ↳  96% — ✓ 379 / ✗ 12
+       ✗ tiendas: 200
+        ↳  96% — ✓ 490 / ✗ 17
+       ✗ tiendas: incluye tienda-demo
+        ↳  96% — ✓ 490 / ✗ 17
+       ✗ pedido: 200
+        ↳  29% — ✓ 267 / ✗ 643
+       ✗ pedido: código correcto
+        ↳  29% — ✓ 267 / ✗ 643
+       ✗ 4xx: pedido inexistente da 404
+        ↳  97% — ✓ 115 / ✗ 3
+       ✗ 4xx: payload inválido da 422
+        ↳  94% — ✓ 114 / ✗ 7
+       ✗ health: ok
+        ↳  95% — ✓ 188 / ✗ 9
+
+   ✗ checks.........................: 84.87% ✓ 8392     ✗ 1495
+     data_received..................: 5.8 MB 16 kB/s
+     data_sent......................: 730 kB 2.0 kB/s
+     group_duration.................: avg=276.17ms med=2.27ms   p(90)=5.95ms   p(95)=8.9ms    p(99)=7.18s    max=30s    
+     http_req_blocked...............: avg=23.94ms  med=6.7µs    p(90)=16.66µs  p(95)=23.07µs  p(99)=80.44µs  max=19.74s 
+     http_req_connecting............: avg=23.93ms  med=0s       p(90)=0s       p(95)=0s       p(99)=0s       max=19.74s 
+     http_req_duration..............: avg=1.97ms   med=1.58ms   p(90)=3.55ms   p(95)=4.54ms   p(99)=8.7ms    max=41.75ms
+     ✓ { expected_response:true }...: avg=2.04ms   med=1.61ms   p(90)=3.62ms   p(95)=4.62ms   p(99)=8.97ms   max=41.75ms
+   ✗ http_req_failed................: 16.66% ✓ 737      ✗ 3685
+     http_req_receiving.............: avg=98.01µs  med=70.79µs  p(90)=174.13µs p(95)=240.66µs p(99)=421.94µs max=11.3ms 
+     http_req_sending...............: avg=30.87µs  med=21.45µs  p(90)=56.16µs  p(95)=76.07µs  p(99)=175.63µs max=1.75ms 
+     http_req_tls_handshaking.......: avg=0s       med=0s       p(90)=0s       p(95)=0s       p(99)=0s       max=0s     
+     http_req_waiting...............: avg=1.84ms   med=1.47ms   p(90)=3.31ms   p(95)=4.29ms   p(99)=8.29ms   max=30.34ms
+     http_reqs......................: 4422   12.28203/s
+     iteration_duration.............: avg=928.68ms med=660.71ms p(90)=947.62ms p(95)=981.11ms p(99)=7.99s    max=30.99s 
+     iterations.....................: 3572   9.921169/s
+     vus............................: 1      min=1      max=10
+     vus_max........................: 10     min=10     max=10
+soporte ✓ [ 100% ] 00/10 VUs  6m0s
+time="2026-12-06T00:21:02Z" level=error msg="thresholds on metrics 'checks, http_req_failed' have been crossed"

@@ -100,8 +100,8 @@ monitoring/
 | Errores | 5xx/s por ruta | `sum by (method, handler)(rate(...{status=~"5.."}[...]))` | errores |
 | Errores | 4xx por código | `sum by (status)(rate(...{status=~"4.."}[...]))` | errores del cliente (no afectan el SLO) |
 | Errores | Solicitudes > 500 ms | `1 - sum(rate(..._bucket{API,le="0.5"})) / sum(rate(..._count{API}))` | errores por política |
-| Saturación | CPU % del límite | `rate(container_cpu_usage_seconds_total) / (container_spec_cpu_quota / container_spec_cpu_period)` | saturación |
-| Saturación | Memoria % del límite (+ predicción) | `container_memory_working_set_bytes / container_spec_memory_limit_bytes`; `predict_linear(...[15m], 3600)` | saturación |
+| Saturación | CPU % del límite | `rate(container_cpu_usage_seconds_total) / límite`; límite = `container_spec_cpu_quota / container_spec_cpu_period` (Compose) o `kube_pod_container_resource_limits{resource="cpu"}` (Kubernetes) | saturación |
+| Saturación | Memoria % del límite (+ predicción) | `container_memory_working_set_bytes / límite` (mismo criterio); `clamp(predict_linear(...[15m], 3600), 0, 2)` | saturación |
 | Saturación | In-flight | `sum(http_requests_in_progress{job="soporteia-api"})` | saturación |
 | Saturación | p99 en 1 min | `histogram_quantile(0.99, ...[1m])` | señal temprana de saturación |
 | Infraestructura | Instancias y sonda | `up`, `probe_success` | disponibilidad |
@@ -110,7 +110,7 @@ monitoring/
 | Logs | Líneas por nivel | LogQL `sum by (level)(count_over_time({job="soporteia-api"}[$__auto]))` | causa (apoyo) |
 | Logs | Últimos errores y advertencias | LogQL `{job="soporteia-api", level=~"warning\|error"} \| json` | causa (apoyo) |
 
-Las consultas de contenedor tienen la forma `(…{name="soporteia-api"}) or (… by (pod){namespace="soporteia",container="api"})`. La primera mitad responde en Compose (cAdvisor) y la segunda en Kubernetes (kubelet), así que el mismo JSON sirve en los dos entornos. **En Compose, los paneles de pods muestran "solo en Kubernetes"**, porque esas series vienen de kube-state-metrics.
+Las consultas de contenedor tienen la forma `(…{name="soporteia-api"}) or (… by (pod){namespace="soporteia",container="api"})`. La primera mitad responde en Compose (cAdvisor) y la segunda en Kubernetes (kubelet), así que el mismo JSON sirve en los dos entornos. En Kubernetes el límite viene de kube-state-metrics, porque kube-prometheus-stack descarta `container_spec_*` del kubelet (se descubrió al validar en kind). **En Compose, los paneles de pods muestran "solo en Kubernetes"**, porque esas series vienen de kube-state-metrics.
 
 **Errores implícitos** (un 200 con contenido incorrecto): Prometheus no puede verlos. Los cubren los `checks` de k6, que validan el cuerpo de cada respuesta.
 
@@ -185,7 +185,37 @@ kubectl apply -f monitoring/k8s/
 - `prometheusrule.yaml` contiene las mismas reglas que `monitoring/prometheus/rules/*.yml` (SLO y burn rate).
 - `dashboard-configmap.yaml` está en el namespace `monitoring` con la etiqueta `grafana_dashboard: "1"`, que es la que busca el sidecar de Grafana.
 - Suponen un release de Helm llamado `kube-prometheus-stack` (etiqueta `release`). Si el release tiene otro nombre, hay que ajustar la etiqueta.
-- **Pendiente**: aplicarlos en el clúster de staging cuando se instale kube-prometheus-stack.
+- **Pendiente en staging (DigitalOcean)**: aplicarlos cuando se instale kube-prometheus-stack en ese clúster.
+
+### Validación local en kind
+
+`monitoring/k8s/kind/up.sh` reproduce todo en un clúster kind desechable (`soporteia`):
+
+1. instala kube-prometheus-stack con `monitoring/k8s/kind/kube-prometheus-stack-values.yaml` (Grafana `admin`/`admin` de laboratorio, sin Alertmanager ni componentes del plano de control que kind no expone);
+2. construye la imagen, la carga en kind y despliega `k8s/deployment.yaml` + `k8s/service.yaml` en el namespace `soporteia`;
+3. aplica el ServiceMonitor, la PrometheusRule y el ConfigMap del dashboard.
+
+```bash
+monitoring/k8s/kind/up.sh
+kubectl -n monitoring port-forward svc/kube-prometheus-stack-grafana 3001:80   # http://localhost:3001
+kubectl -n soporteia port-forward svc/soporteia-api 8090:80                     # API para k6
+kind delete cluster --name soporteia                                            # al terminar
+```
+
+k6 puede correr dentro del clúster contra el Service con `monitoring/k8s/kind/k6-job.yaml` (un port-forward se corta cuando muere el pod).
+
+**Resultado (19:14–19:21)** ([detalle](../k6/results/k8s-chaos-2026-12-05T19-14-57.md)):
+
+- El ServiceMonitor descubre la API como `job="soporteia-api"`, con `namespace` y `pod` (captura [28](evidencias/28-k8s-prometheus-target-servicemonitor.png)).
+- Las 15 reglas de la PrometheusRule están cargadas ([29](evidencias/29-k8s-prometheusrule-cargada.png)).
+- El sidecar de Grafana carga el dashboard desde el ConfigMap, y ahora sí hay datos en los paneles de **estado de los pods** y réplicas ([26](evidencias/26-k8s-dashboard-kind.png), [27](evidencias/27-k8s-saturacion-y-pods.png)).
+- Caos de Kubernetes:
+  - `kubectl delete pod` a las 19:16:27: el ReplicaSet crea otro pod en segundos (self-healing). En la serie de CPU por pod se ve el recambio de pods.
+  - `kubectl scale --replicas=0` durante 75 s (19:17:27–19:18:42): `up` baja a 0 gracias a `or vector(0)`, aunque el target desaparece; el estado de los pods y las réplicas caen a 0, y `SoporteIAInstanceDown` pasa a *pending*.
+- k6 (Job dentro del clúster): 4 422 solicitudes, p95 4,5 ms, 0 respuestas 5xx; `http_req_failed` 16,66 %, por la caída y los 404 de un pod nuevo sin el estado anterior.
+- En kind quedan "sin datos" la disponibilidad sintética (no hay blackbox) y los logs (no hay Loki).
+
+Usa los manifiestos planos de `k8s/` y no el chart de CD (`k8s/chart`), porque el chart exige una imagen de registro con digest `sha256` (buena práctica en staging) que no existe en kind sin un registro local. Las etiquetas, el nombre del contenedor (`api`) y el puerto (`http`) son los mismos.
 
 ## Prueba de carga con k6
 
@@ -343,3 +373,7 @@ Carga constante de 20 VU durante 13 min (`PROFILE=steady`) con los cinco experim
 | [23](evidencias/23-mailpit-correos-alertas.png) | Correos de las alertas en Mailpit |
 | [24](evidencias/24-mailpit-correo-alerta-firing.png) | Correo de la alerta de latencia (FIRING) |
 | [25](evidencias/25-k6-experimentos.png) | Salida de k6 durante los experimentos |
+| [26](evidencias/26-k8s-dashboard-kind.png) | El mismo dashboard en kind con kube-prometheus-stack (borrado de pod y escalado a 0) |
+| [27](evidencias/27-k8s-saturacion-y-pods.png) | CPU y memoria por pod y estado de los pods en Kubernetes |
+| [28](evidencias/28-k8s-prometheus-target-servicemonitor.png) | Target del ServiceMonitor en UP |
+| [29](evidencias/29-k8s-prometheusrule-cargada.png) | Reglas de SLO y burn rate cargadas desde la PrometheusRule |
