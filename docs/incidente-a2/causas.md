@@ -38,7 +38,7 @@ El «nuevo modelo» cambió su vocabulario y su prioridad de reglas, y sigue res
 
 Con la mezcla de k6 (55 % / 15 % / 15 % / 15 % de plantillas de pedido; 4 plantillas de escalamiento con 25 % cada una), lo esperado es ~30 % de preguntas de pedido mal clasificadas y ~50 % de escalamientos perdidos. Lo medido: **29,1 %** de preguntas de pedido mal clasificadas y **48,5 %** de escalamientos perdidos en toda la exposición a v1.1.0 (ver `metricas.md`).
 
-**Las 92 pruebas unitarias del repositorio pasan con v1.1.0** (`pytest`, cobertura 99 %), así que el CI habría quedado en verde: las pruebas del agente usan 5 frases fijas y ninguna cubre las plantillas que fallan.
+**El CI de GitHub Actions pasó en verde con v1.1.0** ([corrida en la rama `incident/a2-bad-release`](https://github.com/Cbermudez98/soluzAi-devops/actions/runs/47688507936): ruff, 92 pruebas, cobertura ≥ 90 %). El pipeline habría aprobado la versión: las pruebas del agente usan 5 frases fijas, ninguna cubre las plantillas que fallan y no hay prueba de rendimiento.
 
 ## Factores que contribuyeron
 
