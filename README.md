@@ -8,7 +8,7 @@
 | [⚙️ Pipeline CI](.github/workflows/ci.yml) | GitHub Actions: lint, pruebas, seguridad, build |
 | [🚀 Pipeline CD](Jenkinsfile) | Jenkins: clonar, probar, construir, escanear y publicar |
 | [☸️ Manifiestos K8s](k8s/) | Manifiestos base para la siguiente fase |
-| [📈 Monitoreo](docs/MONITOREO.md) | Prometheus + Grafana (señales doradas y SLO), alertas y prueba de carga con k6 |
+| [📈 Monitoreo](docs/MONITOREO.md) | Prometheus + Grafana (señales doradas y SLO), logs con Loki, alertas con burn rate y correo, prueba de carga con k6 y chaos engineering con Pumba |
 | [▶️ Ejecuciones](https://github.com/Cbermudez98/soluzAi-devops/actions) | Historial de GitHub Actions |
 
 API en **FastAPI** con arquitectura **Modelo-Vista-Controlador** que simula el servicio de agentes de SoporteIA (Unidad 3 – Laboratorio técnico CI/CD).
